@@ -72,11 +72,11 @@ export const ticketService = {
   },
   createBooking: async ({ ticketId, quantity }) => {
     try {
-      const response = await orderApi.post('/cas', { ticketId, quantity });
+      const response = await orderApi.post('/sync', { ticketId, quantity });
       if (!response.data.success) {
         return { success: false, message: response.data.message, code: response.data.code };
       }
-      return response.data.result; 
+      return { success: true, ...response.data.result }; 
     } catch (error) {
       console.error('Error creating booking:', error);
       throw error;

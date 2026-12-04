@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Run all tests**: `mvn test`
 - **Run a single test**: `mvn test -Dtest=TestClassName#testMethodName`
 - **Start infrastructure**: 
-  - Main DB/Cache/Metrics: `docker compose -f environment/docker-compose-dev.yml up -d`
-  - Kafka: `docker compose -f environment/docker-compose-kafka.yml up -d`
+  - Core (MySQL, Redis, Kafka, Kafka UI): `docker compose -f environment/docker-compose-dev.yml up -d`
+  - Observability (Prometheus, Grafana, ELK): `docker compose -f environment/docker-compose-dev.yml -f environment/docker-compose-observability.yml up -d`
 - **Run Load Tests**: `k6 run benchmark/k6/flash-sale.js`
 
 ## Architecture & Structure
@@ -24,7 +24,7 @@ This is a Java 21 Spring Boot 3.3.5 project implementing Domain-Driven Design (D
 
 ### Key Business Flows (Order placement)
 The system solves overselling and bottlenecks using two main approaches:
-1. **Synchronous Flow (CAS)**: Located in `OrderAppServiceImpl`. Request goes through a Redis Lua script atomic gate. It falls back to a DB atomic update (`UPDATE ... WHERE stock >= qty`). Implements dynamic Just-In-Time (JIT) table sharding (`order_yyyyMM`) for storing orders. Order timeouts are pushed to a Redis ZSET.
+1. **Synchronous Flow (Sync)**: Located in `OrderAppServiceImpl` (`placeOrderSync`). Request goes through a Redis Lua script atomic gate. It falls back to a DB atomic update (`UPDATE ... WHERE stock >= qty`). Implements dynamic Just-In-Time (JIT) table sharding (`order_yyyyMM`) for storing orders. Order timeouts are pushed to a Redis ZSET.
 2. **Asynchronous Flow (MQ)**: Located in `OrderMQAppServiceImpl`. Used for extreme traffic. Implements a fast-fail Redis pre-deduction, then synchronously writes to `OrderQueue` and `OutboxEvent` (PENDING) in MySQL. An `OutboxPublisherJob` periodically sends events to Kafka (`order-place-topic`). The `KafkaOrderConsumer` processes the creation of orders asynchronously.
 
 ### Critical Patterns Used

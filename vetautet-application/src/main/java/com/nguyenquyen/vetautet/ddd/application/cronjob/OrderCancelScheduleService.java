@@ -20,7 +20,7 @@ public class OrderCancelScheduleService {
     private static final String ZSET_KEY = "order:cancel";
 
     // Thời gian chờ thanh toán trước khi tự động hủy - dùng chung cho ZADD (worker) và safety-net (DB scan)
-    public static final long PAYMENT_TIMEOUT_MINUTES = 1;
+    public static final long PAYMENT_TIMEOUT_MINUTES = 2;
 
     @Autowired
     private RedisInfrasService redisInfrasService;

@@ -26,11 +26,11 @@ public class OrderController {
 
     private final OrderAppService orderAppService;
 
-    @PostMapping("/cas")
-    public ResultMessage<PlaceOrderResponse> placeOrderCAS(@Valid @RequestBody CreateBookingRequest request) {
+    @PostMapping("/sync")
+    public ResultMessage<PlaceOrderResponse> placeOrderSync(@Valid @RequestBody CreateBookingRequest request) {
         Long userId = SecurityUtils.getCurrentUserId();
-        log.info("Controller:->placeOrderCAS | userId={}, ticketId={}, quantity={}", userId, request.getTicketId(), request.getQuantity());
-        PlaceOrderResponse response = orderAppService.placeOrderCAS(request.getTicketId(), request.getQuantity());
+        log.info("Controller:->placeOrderSync | userId={}, ticketId={}, quantity={}", userId, request.getTicketId(), request.getQuantity());
+        PlaceOrderResponse response = orderAppService.placeOrderSync(request.getTicketId(), request.getQuantity());
         return ResultUtil.data(response);
     }
 

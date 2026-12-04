@@ -1,7 +1,7 @@
 /**
- * Flash Sale Benchmark — CAS vs MQ
+ * Flash Sale Benchmark — Sync vs MQ
  *
- * Chạy CAS:
+ * Chạy Sync:
  *   k6 run flash-sale.js
  *
  * Chạy MQ (khi có):
@@ -25,11 +25,11 @@ const orderLatency    = new Trend('order_latency_ms', true);
 const BASE_URL    = __ENV.BASE_URL    || 'http://localhost:1122';
 const TICKET_ID   = parseInt(__ENV.TICKET_ID   || '3');
 const QUANTITY    = parseInt(__ENV.QUANTITY    || '1');
-const ENDPOINT    = __ENV.ENDPOINT    || '/order/cas';   // thay /order/mq để so sánh
+const ENDPOINT    = __ENV.ENDPOINT    || '/order/sync';  // thay /order/mq để so sánh
 const STOCK       = parseInt(__ENV.STOCK       || '2000');
 const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '100000'); // requests gửi đến server, không phải VUs
-// VUS: CAS bị giới hạn bởi pool (50) → dùng 80~100
-//      MQ trả về ngay          → dùng 300~500
+// VUS: Sync bị giới hạn bởi pool (50) → dùng 80~100
+//      MQ trả về ngay           → dùng 300~500
 const VUS         = parseInt(__ENV.VUS         || '500');
 
 // ---------- Scenarios ----------

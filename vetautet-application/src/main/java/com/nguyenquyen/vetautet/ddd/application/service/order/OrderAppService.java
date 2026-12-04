@@ -9,7 +9,7 @@ import com.nguyenquyen.vetautet.ddd.application.model.response.PlaceOrderRespons
 import java.util.List;
 
 public interface OrderAppService {
-    PlaceOrderResponse placeOrderCAS(Long ticketId, int quantity);
+    PlaceOrderResponse placeOrderSync(Long ticketId, int quantity);
     List<OrderDTO> findAll(String yearMonth);
     OrderDTO findByOrderNumber(String orderNumber);
     PagedOrdersDTO findPage(String yearMonth, long lastId, int limit);

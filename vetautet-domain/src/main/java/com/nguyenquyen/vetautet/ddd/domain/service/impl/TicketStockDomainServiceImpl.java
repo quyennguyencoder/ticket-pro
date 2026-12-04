@@ -13,22 +13,12 @@ public class TicketStockDomainServiceImpl implements TicketStockDomainService {
     private final TicketStockRepository ticketStockRepository;
 
     @Override
-    public boolean decreaseStockByAtomicUpdate(Long tickerId, int quantity) {
-        return ticketStockRepository.decreaseStockByAtomicUpdate(tickerId, quantity);
+    public boolean decreaseStockByAtomicUpdate(Long ticketId, int quantity) {
+        return ticketStockRepository.decreaseStockByAtomicUpdate(ticketId, quantity);
     }
 
     @Override
-    public boolean decreaseStockByPessimisticLock(Long tickerId, int quantity) {
-        return ticketStockRepository.decreaseStockByPessimisticLock(tickerId, quantity);
-    }
-
-    @Override
-    public boolean decreaseStockByOptimisticLockCAS(Long tickerId, int oldStockAvailable, int quantity) {
-        return ticketStockRepository.decreaseStockByOptimisticLockCAS(tickerId, oldStockAvailable, quantity);
-    }
-
-    @Override
-    public boolean increaseStock(Long tickerId, int quantity) {
-        return ticketStockRepository.increaseStock(tickerId, quantity);
+    public boolean increaseStock(Long ticketId, int quantity) {
+        return ticketStockRepository.increaseStock(ticketId, quantity);
     }
 }

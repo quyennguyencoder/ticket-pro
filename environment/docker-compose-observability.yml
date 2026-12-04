@@ -1,39 +1,7 @@
-version: '3.2'
-
-networks:
-  pre-event-network:
-    driver: bridge
+# Chạy kèm với docker-compose-dev.yml để dùng chung pre-event-network:
+# docker compose -f docker-compose-dev.yml -f docker-compose-observability.yml up -d
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: pre-event-mysql
-    volumes:
-      - ./data/db_data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d/
-    command: [
-      '--character-set-server=utf8mb4',
-      '--collation-server=utf8mb4_unicode_ci',
-      '--skip-character-set-client-handshake'  # Buộc tất cả kết nối sử dụng utf8mb4
-    ]
-    environment:
-      MYSQL_ROOT_PASSWORD: root1234
-      MYSQL_DATABASE: ticket
-      MYSQL_PASSWORD: root1234
-    ports:
-      - "3316:3306"
-    networks:
-      - pre-event-network
-
-  #Redis
-  redis:
-    container_name: pre-event-redis
-    image: redislabs/redismod:latest
-    ports:
-      - "6319:6379"
-    networks:
-      - pre-event-network
-
   prometheus:
     image: prom/prometheus:latest
     container_name: pre-event-prometheus
@@ -60,14 +28,14 @@ services:
     hostname: grafana
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_USERS_ALLOW_SING_UP=false
+      - GF_USERS_ALLOW_SIGN_UP=false
       - GF_SERVER_DOMAIN=localhost
-      #enable logger
       - GF_LOG_MODE=console file
       - GF_LOG_FILTERS=alerting.notifier.slack:debug alermanager:debug ngalert:debug
-
     volumes:
       - ./grafana-storage:/var/lib/grafana
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
     ports:
       - "3000:3000"
     networks:
@@ -105,12 +73,11 @@ services:
       - '--collect.perf_schema.eventsstatements'
       - '--collect.perf_schema.indexiowaits'
       - '--collect.global_status'
-      #      - '--ignore-tables'
       - '--config.my-cnf=/etc/mysql/.my.cnf'
     volumes:
       - ./mysqld-exporter/.my.cnf:/etc/mysql/.my.cnf
     environment:
-      - DATA_SOURCE_NAME=root:root1234@tcp(mysql:3316)/
+      - DATA_SOURCE_NAME=root:root1234@tcp(mysql:3306)/
     depends_on:
       - mysql
     networks:
@@ -118,9 +85,10 @@ services:
 
   redis-exporter:
     image: oliver006/redis_exporter
+    container_name: pre-event-redis-exporter
     command: -redis.addr redis://redis:6379
     ports:
-      - 9121:9121
+      - "9121:9121"
     networks:
       - pre-event-network
 
@@ -167,36 +135,3 @@ services:
       - pre-event-network
     depends_on:
       - elasticsearch
-
-  # Thêm App Java
-  app:
-    image: ${DOCKER_USERNAME:-yourusername}/vetautet:latest
-    container_name: pre-event-app
-    ports:
-      - "1122:1122"
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ticket?useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=root1234
-      - SPRING_DATA_REDIS_HOST=redis
-      - SPRING_DATA_REDIS_PORT=6379
-    depends_on:
-      - mysql
-      - redis
-    networks:
-      - pre-event-network
-
-  # Thêm Nginx
-  nginx:
-    image: nginx:alpine
-    container_name: pre-event-nginx
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d
-      - ./nginx/static:/app/static
-    depends_on:
-      - app
-    networks:
-      - pre-event-network

@@ -24,7 +24,7 @@ public class OrderMQController {
     private OrderMQAppService orderMQAppService;
 
     /**
-     * Async order via Kafka. Returns PlaceOrderResponse (same format as /order/cas).
+     * Async order via Kafka. Returns PlaceOrderResponse (same format as /order/sync).
      * success=true  → queued, placeOrderTaskId=token
      * success=false → OOS or error, code=OUT_OF_STOCK / ...
      * Compare: k6 run flash-sale.js -e ENDPOINT=/order/mq

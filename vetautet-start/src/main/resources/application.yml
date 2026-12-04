@@ -140,7 +140,7 @@ app:
     client-id: "598903688201-tmhrd1s1buk0o75ti0fi4sk2jfmusi8s.apps.googleusercontent.com"
 
 vnpay:
-  tmn-code: 96JYKRUU
-  hash-secret: IJQGTCHSHTMKSGECRDJPUBGUDGHIBIHW
+  tmn-code: 510XMAB1
+  hash-secret: TQSIMBEUDMSODKNJCABVKRLRNHFVYLZM
   url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
   return-url: http://localhost:5173/booking-success

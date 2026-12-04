@@ -3,14 +3,14 @@
 Dự án **Vetautet** là một hệ thống bán vé (ticketing system) được thiết kế theo kiến trúc Domain-Driven Design (DDD) và hỗ trợ xử lý tải cao. Hệ thống cung cấp hai luồng đặt vé riêng biệt để giải quyết bài toán mua vé thông thường và Flash Sale (lượng truy cập đột biến). 
 
 Hai luồng đó là:
-1. **Luồng Đồng bộ (Synchronous Flow - CAS)**
+1. **Luồng Đồng bộ (Synchronous Flow - Sync)**
 2. **Luồng Bất đồng bộ (Asynchronous Flow - MQ / Event-Driven)**
 
 ---
 
-## 1. Luồng Đồng bộ (Sync Flow - `POST /order/cas`)
+## 1. Luồng Đồng bộ (Sync Flow - `POST /order/sync`)
 
-Luồng đồng bộ thực hiện toàn bộ nghiệp vụ từ kiểm tra tồn kho, trừ kho, tính giá đến ghi nhận đơn hàng và lưu vào cơ sở dữ liệu ngay trong quá trình xử lý HTTP request (Synchronous Blocking). Luồng này ứng dụng nguyên tắc **CAS (Compare-And-Swap)** thông qua lệnh cập nhật nguyên tử của DB.
+Luồng đồng bộ thực hiện toàn bộ nghiệp vụ từ kiểm tra tồn kho, trừ kho, tính giá đến ghi nhận đơn hàng và lưu vào cơ sở dữ liệu ngay trong quá trình xử lý HTTP request (Synchronous Blocking). Luồng này kết hợp trừ kho nguyên tử trên Redis (Lua script) và lệnh cập nhật nguyên tử có điều kiện của DB (`UPDATE ... WHERE stock >= qty`).
 
 ### 1.1. Các thành phần chính (Class) tham gia
 - **Controller:** `OrderController`
@@ -22,11 +22,11 @@ Luồng đồng bộ thực hiện toàn bộ nghiệp vụ từ kiểm tra tồ
 ### 1.2. Chi tiết các bước thực hiện
 
 1. **Tiếp nhận & Xác thực (Controller Layer)**
-   - Hàm `placeOrderCAS` trong `OrderController` nhận request `POST /order/cas`.
+   - Hàm `placeOrderSync` trong `OrderController` nhận request `POST /order/sync`.
    - Trích xuất `userId` thông qua `SecurityUtils.getCurrentUserId()`.
 
 2. **Khởi tạo Transaction (Application Layer)**
-   - Spring Framework kích hoạt `@Transactional` cho hàm `placeOrderCAS` trong `OrderAppServiceImpl` để đảm bảo ACID.
+   - Spring Framework kích hoạt `@Transactional` cho hàm `placeOrderSync` trong `OrderAppServiceImpl` để đảm bảo ACID.
    - Một cờ (flag) `isRedisDecremented = false` được khởi tạo để rollback thủ công bộ đệm (Cache) nếu có lỗi xảy ra.
 
 3. **Gate-keeping với Redis (Atomic Lua Script)**
@@ -36,7 +36,7 @@ Luồng đồng bộ thực hiện toàn bộ nghiệp vụ từ kiểm tra tồ
      - `Cache Miss (Result = -1):` Gọi `ticketStockCacheService.addStockAvailableToCache()` (query DB) để làm ấm cache (warm-up), sau đó thử trừ kho lại.
      - `Hết vé (Result = 0):` Return lỗi `OUT_OF_STOCK`. Bức tường này giúp bảo vệ Database không bị quá tải.
 
-4. **Safety Net với MySQL (DB CAS Update)**
+4. **Safety Net với MySQL (DB Atomic Update)**
    - Gọi `ticketStockDomainService.decreaseStockByAtomicUpdate()` để trừ kho DB với lệnh SQL: `UPDATE ticket SET stock = stock - qty WHERE id = ? AND stock >= qty`.
    - Nếu trả về thất bại (affectedRows = 0, do vé đã bị mua sát nút), ứng dụng sẽ gọi lại `ticketStockCacheService.increaseStockCache()` để hoàn trả vé cho Redis và return lỗi `STOCK_CONFLICT`.
 
@@ -64,8 +64,8 @@ sequenceDiagram
     participant Redis as TicketStockCacheService
     participant DB as TicketStock/OrderDomainService
 
-    C->>Ctrl: POST /order/cas (ticketId, qty)
-    Ctrl->>App: placeOrderCAS()
+    C->>Ctrl: POST /order/sync (ticketId, qty)
+    Ctrl->>App: placeOrderSync()
     
     rect rgb(240, 248, 255)
         Note right of App: Bắt đầu @Transactional

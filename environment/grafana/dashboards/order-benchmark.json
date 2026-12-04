@@ -6,18 +6,18 @@
   "links": [],
   "panels": [
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 200, "title": "⚡ SO SÁNH — CAS vs MQ", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 200, "title": "⚡ SO SÁNH — Sync vs MQ", "type": "row" },
 
     {
       "id": 201, "type": "timeseries",
-      "title": "RPS — CAS vs MQ (cùng chart)",
-      "description": "MQ cao hơn vì không bị block bởi InnoDB lock. CAS bị serialized tại DB.",
+      "title": "RPS — Sync vs MQ (cùng chart)",
+      "description": "MQ cao hơn vì không bị block bởi InnoDB lock. Sync bị serialized tại DB.",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": {
         "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "CAS (sync)" },  "properties": [{ "id": "color", "value": { "fixedColor": "red",   "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Sync (sync)" },  "properties": [{ "id": "color", "value": { "fixedColor": "red",   "mode": "fixed" } }] },
           { "matcher": { "id": "byName", "options": "MQ (async)" }, "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }] }
         ]
       },
@@ -25,8 +25,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\"}[1m]))",
-          "legendFormat": "CAS (sync)"
+          "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[1m]))",
+          "legendFormat": "Sync (sync)"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
@@ -38,16 +38,16 @@
 
     {
       "id": 202, "type": "timeseries",
-      "title": "Latency p95 — CAS vs MQ (cùng chart)",
+      "title": "Latency p95 — Sync vs MQ (cùng chart)",
       "description": "MQ thấp hơn vì HTTP response chỉ chờ Redis + INSERT nhỏ, không chờ InnoDB lock.",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": {
         "defaults": { "unit": "s", "custom": { "lineWidth": 2 } },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "CAS p95" }, "properties": [{ "id": "color", "value": { "fixedColor": "red",   "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Sync p95" }, "properties": [{ "id": "color", "value": { "fixedColor": "red",   "mode": "fixed" } }] },
           { "matcher": { "id": "byName", "options": "MQ p95"  }, "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }] },
-          { "matcher": { "id": "byName", "options": "CAS p99" }, "properties": [{ "id": "color", "value": { "fixedColor": "dark-red",   "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Sync p99" }, "properties": [{ "id": "color", "value": { "fixedColor": "dark-red",   "mode": "fixed" } }] },
           { "matcher": { "id": "byName", "options": "MQ p99"  }, "properties": [{ "id": "color", "value": { "fixedColor": "dark-green", "mode": "fixed" } }] }
         ]
       },
@@ -55,8 +55,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))",
-          "legendFormat": "CAS p95"
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "legendFormat": "Sync p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
@@ -65,8 +65,8 @@
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))",
-          "legendFormat": "CAS p99"
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "legendFormat": "Sync p99"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
@@ -76,46 +76,46 @@
       ]
     },
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }, "id": 100, "title": "HTTP — /order/cas (Synchronous)", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }, "id": 100, "title": "HTTP — /order/sync (Synchronous)", "type": "row" },
 
     {
-      "id": 1, "type": "stat", "title": "CAS — RPS",
+      "id": 1, "type": "stat", "title": "Sync — RPS",
       "gridPos": { "h": 4, "w": 4, "x": 0, "y": 10 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 300 }, { "color": "red", "value": 700 }] }, "unit": "reqps" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\"}[1m]))", "legendFormat": "RPS" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[1m]))", "legendFormat": "RPS" }]
     },
 
     {
-      "id": 2, "type": "stat", "title": "CAS — Error Rate",
+      "id": 2, "type": "stat", "title": "Sync — Error Rate",
       "gridPos": { "h": 4, "w": 4, "x": 4, "y": 10 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.01 }, { "color": "red", "value": 0.05 }] }, "unit": "percentunit" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\"}[30s]))", "legendFormat": "Error %" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))", "legendFormat": "Error %" }]
     },
 
     {
-      "id": 3, "type": "stat", "title": "CAS — Latency p95",
+      "id": 3, "type": "stat", "title": "Sync — Latency p95",
       "gridPos": { "h": 4, "w": 4, "x": 8, "y": 10 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.5 }, { "color": "red", "value": 2 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))", "legendFormat": "p95" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p95" }]
     },
 
     {
-      "id": 4, "type": "stat", "title": "CAS — Latency p99",
+      "id": 4, "type": "stat", "title": "Sync — Latency p99",
       "gridPos": { "h": 4, "w": 4, "x": 12, "y": 10 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))", "legendFormat": "p99" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }]
     },
 
     {
-      "id": 5, "type": "stat", "title": "CAS — Tomcat Connections",
+      "id": 5, "type": "stat", "title": "Sync — Tomcat Connections",
       "gridPos": { "h": 4, "w": 4, "x": 16, "y": 10 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 5000 }, { "color": "red", "value": 9000 }] }, "unit": "short" } },
@@ -124,7 +124,7 @@
     },
 
     {
-      "id": 6, "type": "timeseries", "title": "CAS — RPS by outcome",
+      "id": 6, "type": "timeseries", "title": "Sync — RPS by outcome",
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": {
@@ -136,22 +136,22 @@
       },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"CLIENT_ERROR\"}[15s]))", "legendFormat": "client_error" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))", "legendFormat": "client_error" }
       ]
     },
 
     {
-      "id": 7, "type": "timeseries", "title": "CAS — Latency p50 / p95 / p99",
+      "id": 7, "type": "timeseries", "title": "Sync — Latency p50 / p95 / p99",
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))", "legendFormat": "p50" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))", "legendFormat": "p95" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))", "legendFormat": "p99" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p50" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p95" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }
       ]
     },
 
@@ -316,11 +316,11 @@
       ]
     },
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 }, "id": 140, "title": "MySQL — InnoDB Lock (bottleneck chính của CAS)", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 }, "id": 140, "title": "MySQL — InnoDB Lock (bottleneck chính của Sync)", "type": "row" },
 
     {
       "id": 41, "type": "timeseries", "title": "InnoDB Row Lock Waits / s",
-      "description": "CAS giữ lock từ UPDATE đến hết transaction. Spike = serialized tại DB.",
+      "description": "Sync giữ lock từ UPDATE đến hết transaction. Spike = serialized tại DB.",
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 49 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "ops", "custom": { "lineWidth": 2 } } },
@@ -413,7 +413,7 @@
   "time": { "from": "now-5m", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Order Benchmark — CAS vs MQ",
+  "title": "Order Benchmark — Sync vs MQ",
   "uid": "order-benchmark-v1",
   "version": 1
 }

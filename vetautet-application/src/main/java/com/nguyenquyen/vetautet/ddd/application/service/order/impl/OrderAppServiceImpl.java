@@ -47,12 +47,12 @@ public class OrderAppServiceImpl implements OrderAppService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PlaceOrderResponse placeOrderCAS(Long ticketId, int quantity) {
+    public PlaceOrderResponse placeOrderSync(Long ticketId, int quantity) {
         boolean isRedisDecremented = false;
         try {
             int redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
             if (redisResult == -1) {
-                log.info("placeOrderCAS: cache miss for ticketId={}, warming up...", ticketId);
+                log.info("placeOrderSync: cache miss for ticketId={}, warming up...", ticketId);
                 boolean warmed = ticketStockCacheService.addStockAvailableToCache(ticketId);
                 if (!warmed) {
                     throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.TICKET_NOT_FOUND);
@@ -60,7 +60,7 @@ public class OrderAppServiceImpl implements OrderAppService {
                 redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
             }
             if (redisResult == 0) {
-                log.info("placeOrderCAS: Redis stock insufficient for ticketId={}", ticketId);
+                log.info("placeOrderSync: Redis stock insufficient for ticketId={}", ticketId);
                 throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.OUT_OF_STOCK);
             }
             isRedisDecremented = true;
@@ -68,14 +68,14 @@ public class OrderAppServiceImpl implements OrderAppService {
             boolean isDecreaseStockSuccess = ticketStockDomainService.decreaseStockByAtomicUpdate(ticketId, quantity);
             if (!isDecreaseStockSuccess) {
                 ticketStockCacheService.increaseStockCache(ticketId, quantity);
-                log.warn("placeOrderCAS: DB update failed, rolled back Redis for ticketId={}", ticketId);
+                log.warn("placeOrderSync: DB update failed, rolled back Redis for ticketId={}", ticketId);
                 throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.STOCK_CONFLICT);
             }
 
             long unitPrice = ticketStockCacheService.getEffectivePrice(ticketId);
             if (unitPrice <= 0) {
                 ticketStockCacheService.increaseStockCache(ticketId, quantity);
-                log.warn("placeOrderCAS: price not found for ticketId={}, rolled back Redis", ticketId);
+                log.warn("placeOrderSync: price not found for ticketId={}, rolled back Redis", ticketId);
                 throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.PRICE_NOT_FOUND);
             }
 
@@ -99,14 +99,14 @@ public class OrderAppServiceImpl implements OrderAppService {
 
             orderCancelScheduleService.scheduleTimeout(orderNumber, nTable, ticketId.intValue(), quantity);
 
-            log.info("placeOrderCAS: success | ticketId={} orderNumber={}", ticketId, orderNumber);
+            log.info("placeOrderSync: success | ticketId={} orderNumber={}", ticketId, orderNumber);
             return PlaceOrderResponse.success(orderNumber);
 
         } catch (com.nguyenquyen.vetautet.ddd.domain.exception.AppException e) {
             // Ném tiếp các lỗi nghiệp vụ đã định nghĩa
             throw e;
         } catch (Exception e) {
-            log.error("placeOrderCAS: error for ticketId={}", ticketId, e);
+            log.error("placeOrderSync: error for ticketId={}", ticketId, e);
             if (isRedisDecremented) ticketStockCacheService.increaseStockCache(ticketId, quantity);
             throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.SYSTEM_ERROR);
         }

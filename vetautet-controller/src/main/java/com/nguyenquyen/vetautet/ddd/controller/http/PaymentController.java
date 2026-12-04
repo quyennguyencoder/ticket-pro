@@ -34,7 +34,10 @@ public class PaymentController {
         Long userId = com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils.getCurrentUserId();
         String ip = request.getHeader("X-Forwarded-For");
         String clientIp = (ip != null && !ip.isEmpty()) ? ip.split(",")[0].trim() : request.getRemoteAddr();
-        log.info("Controller:->paymentOrder | userId={}, orderNumber={}, method={}", userId, orderNumber, method);
+        if ("0:0:0:0:0:0:0:1".equals(clientIp)) {
+            clientIp = "127.0.0.1";
+        }
+        log.info("Controller:->paymentOrder | userId={}, orderNumber={}, method={}, clientIp={}", userId, orderNumber, method, clientIp);
         String redirectUrl = paymentAppService.paymentOrder(userId, orderNumber, method, clientIp);
         return ResultUtil.data(redirectUrl);
     }

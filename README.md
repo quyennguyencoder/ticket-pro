@@ -65,11 +65,11 @@ vetautet
 ```bash
 cd environment
 
-# MySQL, Redis, Prometheus, Grafana, ELK
+# Core: MySQL, Redis, Kafka, Kafka UI
 docker compose -f docker-compose-dev.yml up -d
 
-# Kafka + Kafka UI
-docker compose -f docker-compose-kafka.yml up -d
+# Observability (tùy chọn): Prometheus, Grafana, Exporters, ELK
+docker compose -f docker-compose-dev.yml -f docker-compose-observability.yml up -d
 ```
 
 | Service | URL / Port |
@@ -233,7 +233,7 @@ PUT    /ticket/{id}
 POST   /ticket/detail
 
 # Order
-POST   /order/cas          sync, dùng CAS trên DB
+POST   /order/sync         sync, Redis Lua + DB atomic update
 POST   /order/mq           async qua Kafka, dùng cho flash sale thật
 GET    /order/queue/{token}
 GET    /order/list
@@ -254,7 +254,7 @@ GET    /booking/{id}
 ### k6
 
 ```bash
-# chạy mặc định — CAS, 2000 requests, stock 1000
+# chạy mặc định — Sync, 2000 requests, stock 1000
 k6 run benchmark/k6/flash-sale.js
 
 # so sánh với MQ

@@ -48,9 +48,7 @@ return 0;
 
 ## 2. Lớp Database: Cơ Chế Trừ Kho Trên MySQL
 
-Ở tầng Repository (`TicketStockJPAMapper`), hệ thống đã cài đặt sẵn **3 cơ chế khác nhau** để giải quyết bài toán trừ tồn kho đồng thời (Concurrency Control). Tuy nhiên, trên thực tế, ứng dụng **chỉ đang sử dụng một cơ chế duy nhất (Atomic Update)** để cân bằng giữa hiệu năng và độ an toàn. Hai cơ chế còn lại được triển khai mang tính chất so sánh, học thuật hoặc phục vụ Benchmark.
-
-Dưới đây là chi tiết 3 cơ chế đang tồn tại trong mã nguồn:
+Ở tầng Repository (`TicketStockJPAMapper`), hệ thống sử dụng **Atomic Update (Cập nhật Nguyên tử)** để cân bằng giữa hiệu năng và độ an toàn (trước đây từng có cài đặt mẫu Pessimistic Lock và Optimistic Lock CAS để so sánh/benchmark nhưng đã được dọn bỏ).
 
 ### 2.1. Cơ chế đang sử dụng: Atomic Update (Cập nhật Nguyên tử)
 Lợi dụng Row-Level Lock của InnoDB (MySQL), câu lệnh SQL trực tiếp giới hạn điều kiện ở vế `WHERE` (`stockAvailable >= qty`):
@@ -62,36 +60,12 @@ Lợi dụng Row-Level Lock của InnoDB (MySQL), câu lệnh SQL trực tiếp 
        "WHERE t.id = :ticketId AND t.stockAvailable >= :quantity")
 int decreaseStockByAtomicUpdate(Long ticketId, int quantity);
 ```
-- **Lý do được chọn:** Tối ưu hóa tối đa vì không cần phải gọi 2 lệnh (`SELECT` rồi mới `UPDATE`). Database engine sẽ tự động block các thread đang tranh chấp cùng một dòng, và chỉ cập nhật nếu thỏa mãn điều kiện `stockAvailable >= quantity`.
+- **Lý do được chọn:** Tối ưu hóa tối đa vì không cần phải gọi 2 lệnh (`SELECT` rồi mới `UPDATE`). Database engine sẽ tự động block các thread đang tranh chấp cùng một dòng, và chỉ cập nhật nếu thỏa mãn điều kiện `stockAvailable >= quantity`. So với Pessimistic Lock (`SELECT ... FOR UPDATE`, dễ gây nghẽn connection pool) và Optimistic Lock CAS (dễ thất bại liên tục khi contention cao), Atomic Update phù hợp hơn cho kịch bản Flash Sale.
 - **Kết quả:** 
   - Trả về `1` (1 affected row): Thành công.
   - Trả về `0`: Mặc dù Redis cho qua, nhưng Database lại không còn vé (Lệch pha). Hệ thống nhận biết và gọi **Rollback kho Redis**.
 
-### 2.2. Cơ chế chưa sử dụng: Pessimistic Lock (Khóa bi quan)
-Cơ chế này sử dụng `SELECT ... FOR UPDATE` ở mức Database để khóa cứng dòng dữ liệu:
-
-```sql
-@Lock(LockModeType.PESSIMISTIC_WRITE)
-@Query("SELECT t FROM TicketDetail t WHERE t.id = :ticketId")
-TicketDetail getTicketDetailForUpdate(Long ticketId);
-```
-- **Cách thức:** Thread A `SELECT ... FOR UPDATE` dòng vé số 1, toàn bộ các Thread B, C, D muốn trừ vé số 1 đều phải đứng chờ (block) cho tới khi Thread A commit Transaction. 
-- **Lý do không dùng:** Rất dễ gây ra "nút thắt cổ chai" (Bottleneck) ở Database trong các đợt Flash Sale. Khi hàng ngàn Request cùng chờ một dòng lock, Database Connection Pool sẽ cạn kiệt, kéo sập toàn bộ hệ thống.
-
-### 2.3. Cơ chế chưa sử dụng: Optimistic Lock (Khóa lạc quan bằng CAS)
-Sử dụng mẫu Compare-And-Swap (CAS) dựa trên giá trị tồn kho cũ (`oldStockAvailable`):
-
-```sql
-@Modifying
-@Query("UPDATE TicketDetail t SET t.updatedAt = CURRENT_TIMESTAMP, " +
-       "t.stockAvailable = :oldStockAvailable - :quantity " +
-       "WHERE t.id = :ticketId AND t.stockAvailable = :oldStockAvailable")
-int decreaseStockByOptimisticLockCAS(Long ticketId, int oldStockAvailable, int quantity);
-```
-- **Cách thức:** Đọc giá trị kho hiện tại (VD: 10). Gửi lệnh update yêu cầu `WHERE stockAvailable = 10`. Nếu trong tíc tắc có Thread khác trừ vé làm kho biến thành 9, lệnh UPDATE này sẽ thất bại (affectedRows = 0).
-- **Lý do không dùng:** Quá "nhạy cảm" với xung đột (High Contention). Trong môi trường Flash Sale, liên tục có update lên một vé. Nếu dùng Optimistic Lock, phần lớn Request sẽ bị lỗi (thất bại do tranh chấp) dù kho vẫn còn vé, đòi hỏi ứng dụng phải viết logic Vòng lặp (Retry-loop) rất tốn kém tài nguyên (CPU).
-
-### 2.4. Logic Hoàn Kho (Bù trừ)
+### 2.2. Logic Hoàn Kho (Bù trừ)
 Khi người dùng hoặc hệ thống hủy đơn, vé được trả lại Database bằng câu SQL cộng trực tiếp:
 
 ```sql

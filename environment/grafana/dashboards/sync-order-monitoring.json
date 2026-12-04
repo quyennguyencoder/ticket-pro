@@ -7,7 +7,7 @@
   "links": [],
   "panels": [
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 100, "title": "HTTP — /order/cas", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 100, "title": "HTTP — /order/sync", "type": "row" },
 
     {
       "id": 1, "type": "stat",
@@ -28,7 +28,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\"}[30s]))",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))",
         "legendFormat": "RPS"
       }]
     },
@@ -52,7 +52,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\"}[30s]))",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))",
         "legendFormat": "Error %"
       }]
     },
@@ -76,7 +76,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[30s])) by (le))",
+        "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[30s])) by (le))",
         "legendFormat": "p95"
       }]
     },
@@ -100,7 +100,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[30s])) by (le))",
+        "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[30s])) by (le))",
         "legendFormat": "p99"
       }]
     },
@@ -131,7 +131,7 @@
 
     {
       "id": 6, "type": "timeseries",
-      "title": "HTTP /order/cas — RPS by outcome",
+      "title": "HTTP /order/sync — RPS by outcome",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": {
@@ -145,17 +145,17 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"SUCCESS\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SUCCESS\"}[15s]))",
           "legendFormat": "success"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"SERVER_ERROR\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))",
           "legendFormat": "error"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/cas\", outcome=\"CLIENT_ERROR\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))",
           "legendFormat": "client_error"
         }
       ]
@@ -163,7 +163,7 @@
 
     {
       "id": 7, "type": "timeseries",
-      "title": "HTTP /order/cas — Latency (p50 / p95 / p99)",
+      "title": "HTTP /order/sync — Latency (p50 / p95 / p99)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
@@ -171,17 +171,17 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
           "legendFormat": "p50"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
           "legendFormat": "p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/cas\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
           "legendFormat": "p99"
         }
       ]
@@ -296,12 +296,12 @@
       ]
     },
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 26 }, "id": 102, "title": "MySQL — InnoDB Lock Contention (quan trong voi CAS)", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 26 }, "id": 102, "title": "MySQL — InnoDB Lock Contention (quan trong voi Sync)", "type": "row" },
 
     {
       "id": 20, "type": "timeseries",
       "title": "InnoDB Row Lock Waits/sec",
-      "description": "CAS dung pessimistic lock → nhieu thread lock cung row. Spike = DB bottleneck.",
+      "description": "Sync dung pessimistic lock → nhieu thread lock cung row. Spike = DB bottleneck.",
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 27 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "ops", "custom": { "lineWidth": 2 } } },
@@ -339,12 +339,12 @@
       }]
     },
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 }, "id": 103, "title": "Redis — Cache Layer (first filter of CAS)", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 }, "id": 103, "title": "Redis — Cache Layer (first filter of Sync)", "type": "row" },
 
     {
       "id": 30, "type": "timeseries",
       "title": "Redis Commands/sec",
-      "description": "Tuong ung voi so LUA script calls. Moi /order/cas = 1-2 Redis calls.",
+      "description": "Tuong ung voi so LUA script calls. Moi /order/sync = 1-2 Redis calls.",
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 35 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "ops", "custom": { "lineWidth": 2 } } },
@@ -452,7 +452,7 @@
   "time": { "from": "now-5m", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Flash Sale — CAS Order Monitoring",
-  "uid": "cas-order-monitoring-v1",
+  "title": "Flash Sale — Sync Order Monitoring",
+  "uid": "sync-order-monitoring-v1",
   "version": 1
 }
