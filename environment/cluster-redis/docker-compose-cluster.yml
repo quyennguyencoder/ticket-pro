@@ -8,7 +8,9 @@ services:
   redis-master:
     image: redis:7.2.4
     container_name: redis-master
-    command: ["sh", "-c", "redis-server --protected-mode no --slave-announce-ip 192.168.1.11 --slave-announce-port 6379 --requirepass 123456"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "redis-server --protected-mode no --requirepass \"$${REDIS_PASSWORD}\""]
     ports:
       - "6379:6379"
     networks:
@@ -21,7 +23,9 @@ services:
       - "6380:6379"
     depends_on:
       - redis-master
-    command: ["sh", "-c", "redis-server --slaveof redis-master 6379 --masterauth 123456 --requirepass 123456 --protected-mode no --slave-announce-ip 192.168.1.11 --slave-announce-port 6380"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "redis-server --slaveof redis-master 6379 --masterauth \"$${REDIS_PASSWORD}\" --requirepass \"$${REDIS_PASSWORD}\" --protected-mode no"]
     networks:
       - redis-network
  
@@ -32,7 +36,9 @@ services:
       - "6381:6379"
     depends_on:
       - redis-master
-    command: ["sh", "-c", "redis-server --slaveof redis-master 6379 --masterauth 123456 --requirepass 123456 --protected-mode no --slave-announce-ip 192.168.1.11 --slave-announce-port 6381"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "redis-server --slaveof redis-master 6379 --masterauth \"$${REDIS_PASSWORD}\" --requirepass \"$${REDIS_PASSWORD}\" --protected-mode no"]
     networks:
       - redis-network
  
@@ -43,9 +49,11 @@ services:
       - redis-master
       - redis-slave1
       - redis-slave2
-    command: redis-sentinel /usr/local/etc/redis/sentinel.conf
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "cp /etc/redis/sentinel.conf /tmp/sentinel.conf && echo \"sentinel auth-pass mymaster $${REDIS_PASSWORD}\" >> /tmp/sentinel.conf && redis-sentinel /tmp/sentinel.conf"]
     volumes:
-      - ./sentinel.conf:/usr/local/etc/redis/sentinel.conf
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
     ports:
       - "26379:26379"
     networks:
@@ -58,9 +66,11 @@ services:
       - redis-master
       - redis-slave1
       - redis-slave2
-    command: redis-sentinel /usr/local/etc/redis/sentinel.conf
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "cp /etc/redis/sentinel.conf /tmp/sentinel.conf && echo \"sentinel auth-pass mymaster $${REDIS_PASSWORD}\" >> /tmp/sentinel.conf && redis-sentinel /tmp/sentinel.conf"]
     volumes:
-      - ./sentinel.conf:/usr/local/etc/redis/sentinel.conf
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
     ports:
       - "26380:26379"
     networks:
@@ -73,9 +83,11 @@ services:
       - redis-master
       - redis-slave1
       - redis-slave2
-    command: redis-sentinel /usr/local/etc/redis/sentinel.conf
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
+    command: ["sh", "-c", "cp /etc/redis/sentinel.conf /tmp/sentinel.conf && echo \"sentinel auth-pass mymaster $${REDIS_PASSWORD}\" >> /tmp/sentinel.conf && redis-sentinel /tmp/sentinel.conf"]
     volumes:
-      - ./sentinel.conf:/usr/local/etc/redis/sentinel.conf
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
     ports:
       - "26381:26379"
     networks:

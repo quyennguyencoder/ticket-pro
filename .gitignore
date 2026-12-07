@@ -1,5 +1,4 @@
 main.tex
-environment/grafana-storage/
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -43,3 +42,8 @@ build/
 environment/data/
 vetautet.fe.com/node_modules/
 vetautet.fe.com/dist/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example

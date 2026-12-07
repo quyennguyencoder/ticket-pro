@@ -35,7 +35,7 @@ mvn clean package -DskipTests
 Đảm bảo tại thư mục gốc dự án có một file `Dockerfile` được cấu hình chuẩn bị sẵn. Dưới đây là mẫu Dockerfile tối ưu cho Spring Boot:
 
 ```dockerfile
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 # Đổi đường dẫn file jar bên dưới cho đúng với project của bạn
 COPY target/<ten-file-app>.jar app.jar
@@ -68,6 +68,12 @@ docker push <your_dockerhub_username>/<project-name>:latest
 ---
 
 ## Bước 4: Triển khai ứng dụng trên Server (AWS EC2)
+
+Tạo `/home/ubuntu/ticket-pro/.env` trên EC2 từ `.env.example`, điền secrets cho môi trường production và không đưa file `.env` vào Git. Lệnh Compose production đọc file này:
+
+```bash
+docker compose --env-file .env -f environment/docker-compose-prod.yml up -d
+```
 
 ### 4.1. SSH vào máy chủ
 Mở terminal và kết nối vào máy chủ EC2 của bạn:

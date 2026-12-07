@@ -23,7 +23,7 @@ No test runner is configured.
 - `/tickets` → `TicketsPage` (full listing with filters/sorting)
 - `/ticket/:id` → `TicketDetailPage`
 
-**API layer** (`src/services/api.js`): Axios instance with base URL `http://localhost:1122/ticket`. Backend wraps all responses in `{ result: ... }`. Two methods: `ticketService.getActiveTickets()` and `ticketService.getTicketById(id)`. The backend URL is hardcoded — change it there when deploying.
+**API layer** (`src/services/api.js`): Axios clients use `VITE_API_BASE_URL` from the repository root `.env` file. Backend wraps all responses in `{ result: ... }`. Two methods: `ticketService.getActiveTickets()` and `ticketService.getTicketById(id)`.
 
 **State:** Local `useState`/`useEffect` per component. No global store.
 

@@ -1,5 +1,7 @@
 server:
-  port: 1122
+  port: 8080
+  servlet:
+    context-path: /api/v1
   tomcat:
     accept-count: 2000
     max-connections: 10000
@@ -8,6 +10,8 @@ server:
 
 
 spring:
+  config:
+    import: "optional:file:.env[.properties]"
   #  main:
   #    lazy-initialization: true
   # application
@@ -17,7 +21,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          secret-key: c3VwZXItc2VjcmV0LWtleS10aGF0LW11c3QtYmUtYXQtbGVhc3QtMjU2LWJpdHM=
+          secret-key: ${JWT_SECRET_KEY}
 
   #DBS
   datasource:
@@ -29,9 +33,9 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
       leak-detection-threshold: 5000
-    url: jdbc:mysql://localhost:3316/vetautet
-    username: root
-    password: root1234
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3316/vetautet}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:${MYSQL_ROOT_PASSWORD}}
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.zaxxer.hikari.HikariDataSource
 
@@ -50,9 +54,9 @@ spring:
   # Redis server connection settings
   data:
     redis:
-      host: 127.0.0.1 # Host of the Redis server
-      port: 6319 # Port of the Redis server for connection
-      password: ""  # Password for connecting to the Redis server (default is empty)
+      host: ${SPRING_DATA_REDIS_HOST:127.0.0.1}
+      port: ${SPRING_DATA_REDIS_PORT:6319}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
       lettuce:
         pool: # Connection pool settings
           max-active: 300 # Maximum number of active connections in the pool (uses -1 for no limit)
@@ -73,7 +77,7 @@ spring:
     virtual:
       enabled: true
   kafka:
-    bootstrap-servers: localhost:9094
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -137,10 +141,10 @@ management:
 
 app:
   google:
-    client-id: "598903688201-tmhrd1s1buk0o75ti0fi4sk2jfmusi8s.apps.googleusercontent.com"
+    client-id: ${GOOGLE_CLIENT_ID}
 
 vnpay:
-  tmn-code: 510XMAB1
-  hash-secret: TQSIMBEUDMSODKNJCABVKRLRNHFVYLZM
-  url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-  return-url: http://localhost:5173/booking-success
+  tmn-code: ${VNPAY_TMN_CODE}
+  hash-secret: ${VNPAY_HASH_SECRET}
+  url: ${VNPAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:5173/booking-success}

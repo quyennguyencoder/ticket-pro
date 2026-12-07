@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:1122/ticket'; // Port from application.yml
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
+const API_V1 = `${API_ORIGIN}/api/v1`;
+const API_BASE_URL = `${API_V1}/ticket`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -10,12 +12,12 @@ const api = axios.create({
 });
 
 const orderApi = axios.create({
-  baseURL: 'http://localhost:1122/order',
+  baseURL: `${API_V1}/order`,
   headers: { 'Content-Type': 'application/json' },
 });
 
 const authApi = axios.create({
-  baseURL: 'http://localhost:1122/auth',
+  baseURL: `${API_V1}/auth`,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -85,8 +87,8 @@ export const ticketService = {
 };
 export const paymentService = {
   createPaymentUrl: async (orderNumber, method = 'VNPAY') => {
-    // We use orderApi as a base but change the URL to /payment/create
-    const response = await axios.post(`http://localhost:1122/payment/create?orderNumber=${orderNumber}&method=${method}`, {}, {
+    const response = await axios.post(`${API_V1}/payment/create`, {}, {
+      params: { orderNumber, method },
       headers: {
         'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
       }

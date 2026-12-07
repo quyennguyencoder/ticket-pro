@@ -22,10 +22,10 @@ const errorCount      = new Counter('orders_error');        // lỗi server / pa
 const orderLatency    = new Trend('order_latency_ms', true);
 
 // ---------- Config ----------
-const BASE_URL    = __ENV.BASE_URL    || 'http://localhost:1122';
+const BASE_URL    = __ENV.BASE_URL    || 'http://localhost:8080';
 const TICKET_ID   = parseInt(__ENV.TICKET_ID   || '3');
 const QUANTITY    = parseInt(__ENV.QUANTITY    || '1');
-const ENDPOINT    = __ENV.ENDPOINT    || '/order/sync';  // thay /order/mq để so sánh
+const ENDPOINT    = __ENV.ENDPOINT    || '/api/v1/order/sync';  // thay /api/v1/order/mq để so sánh
 const STOCK       = parseInt(__ENV.STOCK       || '2000');
 const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '100000'); // requests gửi đến server, không phải VUs
 // VUS: Sync bị giới hạn bởi pool (50) → dùng 80~100

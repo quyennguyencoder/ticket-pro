@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Run Load Tests**: `k6 run benchmark/k6/flash-sale.js`
 
 ## Architecture & Structure
-This is a Java 21 Spring Boot 3.3.5 project implementing Domain-Driven Design (DDD) to handle high-concurrency ticket flash sales.
+This is a Java 25 Spring Boot 3.5.16 project implementing Domain-Driven Design (DDD) to handle high-concurrency ticket flash sales.
 
 ### Module Layers
 - `vetautet-domain`: Core entities, domain services, and repository interfaces. Independent of other layers.

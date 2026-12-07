@@ -18,9 +18,8 @@ services:
       '--skip-character-set-client-handshake'  # Buộc tất cả kết nối sử dụng utf8mb4
     ]
     environment:
-      MYSQL_ROOT_PASSWORD: root1234
-      MYSQL_DATABASE: vetautet
-      MYSQL_PASSWORD: root1234
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the root .env file}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-vetautet}
     ports:
       - "3316:3306"
     networks:

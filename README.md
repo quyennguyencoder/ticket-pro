@@ -43,7 +43,7 @@ vetautet
 
 | | |
 |---|---|
-| **Backend Core** | Java 21 (Virtual Threads), Spring Boot 3.3.5, Spring Security |
+| **Backend Core** | Java 25 (Virtual Threads), Spring Boot 3.5.16, Spring Security |
 | **Architecture** | Domain-Driven Design (DDD), SAGA, Outbox Pattern |
 | **Database** | MySQL 8 (HikariCP pool size 100) |
 | **Cache & Lock** | Redis (Lettuce), Caffeine (Local L1), Redisson (Distributed Lock) |
@@ -58,28 +58,35 @@ vetautet
 
 ## How to run?
 
-**Yêu cầu:** Java 21, Maven 3.8+, Docker Desktop, Node 18+
+**Yêu cầu:** Java 25, Maven 3.8+, Docker Desktop, Node 18+
+
+Tạo file `.env` từ mẫu trước khi chạy. `.env` chứa cấu hình local và không được commit:
+
+```bash
+cp .env.example .env
+```
+
+Thay các giá trị `change-this` và `replace-with` bằng cấu hình phù hợp.
+Ứng dụng Spring Boot nạp `.env` khi chạy từ thư mục gốc; Docker Compose cũng đọc file này khi chạy các lệnh bên dưới.
 
 ### 1. Khởi động infrastructure
 
 ```bash
-cd environment
-
-# Core: MySQL, Redis, Kafka, Kafka UI
-docker compose -f docker-compose-dev.yml up -d
+# Chạy từ thư mục gốc dự án để Docker Compose nạp file .env
+docker compose --env-file .env -f environment/docker-compose-dev.yml up -d
 
 # Observability (tùy chọn): Prometheus, Grafana, Exporters, ELK
-docker compose -f docker-compose-dev.yml -f docker-compose-observability.yml up -d
+docker compose --env-file .env -f environment/docker-compose-dev.yml -f environment/docker-compose-observability.yml up -d
 ```
 
 | Service | URL / Port |
 |---|---|
-| MySQL | `localhost:3316` — db `vetautet`, pass `root1234` |
+| MySQL | `localhost:3316` — thông tin đăng nhập trong `.env` |
 | Redis | `localhost:6319` |
 | Kafka | `localhost:9094` |
 | Kafka UI | http://localhost:8989 |
 | Prometheus | http://localhost:9090 |
-| Grafana | http://localhost:3000 — admin/admin |
+| Grafana | http://localhost:3000 — mật khẩu admin trong `.env` |
 | Kibana | http://localhost:5601 |
 
 ### 2. Build & chạy backend
@@ -318,7 +325,7 @@ server:
 spring:
   threads:
     virtual:
-      enabled: true   # Java 21
+      enabled: true   # Java 25
 
   datasource:
     hikari:
