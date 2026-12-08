@@ -89,8 +89,8 @@ services:
     image: ${DOCKER_USERNAME:?Set DOCKER_USERNAME in the root .env file}/ticket-pro:latest
     container_name: vetautet-backend
     restart: unless-stopped
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     environment:
       JAVA_TOOL_OPTIONS: "-Xmx300m -Xms300m"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-vetautet}?useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false

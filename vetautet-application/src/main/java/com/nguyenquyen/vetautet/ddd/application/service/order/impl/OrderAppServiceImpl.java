@@ -7,6 +7,8 @@ import com.nguyenquyen.vetautet.ddd.application.model.PagedOrdersDTO;
 import com.nguyenquyen.vetautet.ddd.application.model.response.PlaceOrderResponse;
 import com.nguyenquyen.vetautet.ddd.application.service.order.OrderAppService;
 import com.nguyenquyen.vetautet.ddd.application.service.order.cache.TicketStockCacheService;
+import com.nguyenquyen.vetautet.ddd.domain.exception.AppException;
+import com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.Order;
 import com.nguyenquyen.vetautet.ddd.domain.service.OrderDomainService;
 import com.nguyenquyen.vetautet.ddd.domain.service.TicketStockDomainService;
@@ -47,7 +49,10 @@ public class OrderAppServiceImpl implements OrderAppService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PlaceOrderResponse placeOrderSync(Long ticketId, int quantity) {
+    public PlaceOrderResponse placeOrderSync(Long userId, Long ticketId, int quantity) {
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
         boolean isRedisDecremented = false;
         try {
             int redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
@@ -55,13 +60,13 @@ public class OrderAppServiceImpl implements OrderAppService {
                 log.info("placeOrderSync: cache miss for ticketId={}, warming up...", ticketId);
                 boolean warmed = ticketStockCacheService.addStockAvailableToCache(ticketId);
                 if (!warmed) {
-                    throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.TICKET_NOT_FOUND);
+                    throw new AppException(ErrorCode.TICKET_NOT_FOUND);
                 }
                 redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
             }
             if (redisResult == 0) {
                 log.info("placeOrderSync: Redis stock insufficient for ticketId={}", ticketId);
-                throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.OUT_OF_STOCK);
+                throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
             isRedisDecremented = true;
 
@@ -69,20 +74,16 @@ public class OrderAppServiceImpl implements OrderAppService {
             if (!isDecreaseStockSuccess) {
                 ticketStockCacheService.increaseStockCache(ticketId, quantity);
                 log.warn("placeOrderSync: DB update failed, rolled back Redis for ticketId={}", ticketId);
-                throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.STOCK_CONFLICT);
+                throw new AppException(ErrorCode.STOCK_CONFLICT);
             }
 
             long unitPrice = ticketStockCacheService.getEffectivePrice(ticketId);
             if (unitPrice <= 0) {
                 ticketStockCacheService.increaseStockCache(ticketId, quantity);
                 log.warn("placeOrderSync: price not found for ticketId={}, rolled back Redis", ticketId);
-                throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.PRICE_NOT_FOUND);
+                throw new AppException(ErrorCode.PRICE_NOT_FOUND);
             }
 
-            Long userId = com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils.getCurrentUserId();
-            if (userId == null) {
-                 throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.UNAUTHORIZED);
-            }
             String orderNumber = "OKX-SGN-" + userId + "-" + ORDER_SEQ.incrementAndGet() + "-" + System.currentTimeMillis();
             String nTable = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
 
@@ -102,71 +103,49 @@ public class OrderAppServiceImpl implements OrderAppService {
             log.info("placeOrderSync: success | ticketId={} orderNumber={}", ticketId, orderNumber);
             return PlaceOrderResponse.success(orderNumber);
 
-        } catch (com.nguyenquyen.vetautet.ddd.domain.exception.AppException e) {
+        } catch (AppException e) {
             // Ném tiếp các lỗi nghiệp vụ đã định nghĩa
             throw e;
         } catch (Exception e) {
             log.error("placeOrderSync: error for ticketId={}", ticketId, e);
             if (isRedisDecremented) ticketStockCacheService.increaseStockCache(ticketId, quantity);
-            throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.SYSTEM_ERROR);
+            throw new AppException(ErrorCode.SYSTEM_ERROR);
         }
     }
 
 
     @Override
-    public List<OrderDTO> findAll(String yearMonth) {
-        // 1. Lấy dữ liệu danh sách đơn hàng từ Domain Service (Native SQL)
-        List<Object[]> results = orderDomainService.findAll(yearMonth);
-
-        // 2. Mapping lại danh sách tương ứng với DTO (đầy đủ 12 cột)
-        return results.stream().map(row -> new OrderDTO(
-                ((Number) row[0]).intValue(),   // id
-                ((Number) row[1]).intValue(),   // user_id
-
-                // Bổ sung các cột mới tương ứng DTO ở Bước 1 & Bước 2
-                ((Number) row[2]).intValue(),   // ticket_id (Mới)
-                ((Number) row[3]).intValue(),   // quantity (Mới)
-                ((Number) row[4]).intValue(),   // order_status (Mới)
-
-                (String) row[5],                // order_number (Trước là row[2])
-                (BigDecimal) row[6],            // total_amount (Trước là row[3])
-                (String) row[7],                // terminal_id (Trước là row[4])
-                ((Timestamp) row[8]).toLocalDateTime(), // order_date (Trước là row[5])
-                (String) row[9],                // order_notes (Trước là row[6])
-                ((Timestamp) row[10]).toLocalDateTime(), // updated_at (Trước là row[7])
-                ((Timestamp) row[11]).toLocalDateTime()  // created_at (Trước là row[8])
-        )).toList();
+    public List<OrderDTO> findAll(String yearMonth, Long userId) {
+        List<Object[]> results = orderDomainService.findAll(yearMonth, userId);
+        return results.stream().map(this::mapRowToOrderDTO).toList();
     }
 
     @Override
     public OrderDTO findByOrderNumber(String orderNumber) {
-        // 1. Trích xuất bảng động từ mã đơn hàng
         String nTable = extractYearMonthFromOrderNumber(orderNumber);
         log.info("nTable: findByOrderNumber = {}", nTable);
-        // 2. Lấy dữ liệu thô từ Domain Service (Native Query trả về Object[])
         Object[] row = orderDomainService.findByOrderNumber(nTable, orderNumber);
         if (row == null) {
             log.warn("Order not found with number: {}", orderNumber);
             return null;
         }
-        // 3. Mapping dữ liệu theo cấu trúc bảng mới (12 cột)
-        // Các index được tính dựa trên thứ tự khai báo trong DDL của bạn
+        return mapRowToOrderDTO(row);
+    }
+
+    private OrderDTO mapRowToOrderDTO(Object[] row) {
         return new OrderDTO(
-                ((Number) row[0]).intValue(),   // id
-                ((Number) row[1]).intValue(),   // userId
-
-                // Nếu TicketOrderDTO của bạn đã được cập nhật thêm các trường:
-                ((Number) row[2]).intValue(),   // ticketId (Mới)
-                ((Number) row[3]).intValue(),   // quantity (Mới)
-                ((Number) row[4]).intValue(),   // orderStatus (Mới)
-
-                (String) row[5],                // orderNumber (Trước là row[2])
-                (BigDecimal) row[6],            // totalAmount (Trước là row[3])
-                (String) row[7],                // terminalId (Trước là row[4])
-                ((Timestamp) row[8]).toLocalDateTime(), // orderDate (Trước là row[5])
-                (String) row[9],                // orderNotes (Trước là row[6])
-                ((Timestamp) row[10]).toLocalDateTime(), // updatedAt (Trước là row[7])
-                ((Timestamp) row[11]).toLocalDateTime()  // createdAt (Trước là row[8])
+                ((Number) row[0]).intValue(),
+                ((Number) row[1]).intValue(),
+                ((Number) row[2]).intValue(),
+                ((Number) row[3]).intValue(),
+                ((Number) row[4]).intValue(),
+                (String) row[5],
+                (BigDecimal) row[6],
+                (String) row[7],
+                ((Timestamp) row[8]).toLocalDateTime(),
+                (String) row[9],
+                ((Timestamp) row[10]).toLocalDateTime(),
+                ((Timestamp) row[11]).toLocalDateTime()
         );
     }
     // chuyển đổi
@@ -192,22 +171,9 @@ public class OrderAppServiceImpl implements OrderAppService {
     }
 
     @Override
-    public PagedOrdersDTO findPage(String yearMonth, long lastId, int limit) {
-        List<Object[]> results = orderDomainService.findPage(yearMonth, lastId, limit);
-        List<OrderDTO> items = results.stream().map(row -> new OrderDTO(
-                ((Number) row[0]).intValue(),
-                ((Number) row[1]).intValue(),
-                ((Number) row[2]).intValue(),
-                ((Number) row[3]).intValue(),
-                ((Number) row[4]).intValue(),
-                (String) row[5],
-                (java.math.BigDecimal) row[6],
-                (String) row[7],
-                ((java.sql.Timestamp) row[8]).toLocalDateTime(),
-                (String) row[9],
-                ((java.sql.Timestamp) row[10]).toLocalDateTime(),
-                ((java.sql.Timestamp) row[11]).toLocalDateTime()
-        )).toList();
+    public PagedOrdersDTO findPage(String yearMonth, Long userId, long lastId, int limit) {
+        List<Object[]> results = orderDomainService.findPage(yearMonth, userId, lastId, limit);
+        List<OrderDTO> items = results.stream().map(this::mapRowToOrderDTO).toList();
 
         boolean hasMore = results.size() == limit;
         Long nextCursor = hasMore ? ((Number) results.get(results.size() - 1)[0]).longValue() : null;

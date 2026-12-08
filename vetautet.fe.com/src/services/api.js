@@ -21,6 +21,11 @@ const authApi = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+const paymentApi = axios.create({
+  baseURL: `${API_V1}/payment`,
+  headers: { 'Content-Type': 'application/json' },
+});
+
 // Interceptor to add Authorization header
 const authInterceptor = (config) => {
   const token = localStorage.getItem('accessToken');
@@ -32,6 +37,7 @@ const authInterceptor = (config) => {
 
 api.interceptors.request.use(authInterceptor);
 orderApi.interceptors.request.use(authInterceptor);
+paymentApi.interceptors.request.use(authInterceptor);
 
 export const authService = {
   login: async (email, password) => {
@@ -87,12 +93,7 @@ export const ticketService = {
 };
 export const paymentService = {
   createPaymentUrl: async (orderNumber, method = 'VNPAY') => {
-    const response = await axios.post(`${API_V1}/payment/create`, {}, {
-      params: { orderNumber, method },
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
-      }
-    });
+    const response = await paymentApi.post('', { orderNumber, method });
     return response.data.result;
   }
 };
@@ -100,7 +101,7 @@ export const paymentService = {
 export const managerService = {
   // --- Ticket ---
   createEvent: async (payload) => {
-    const response = await api.post('/create', payload);
+    const response = await api.post('', payload);
     return response.data.result;
   },
   getAllTickets: async () => {

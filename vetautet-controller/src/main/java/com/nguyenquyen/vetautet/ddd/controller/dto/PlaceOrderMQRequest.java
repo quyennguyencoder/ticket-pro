@@ -1,5 +1,6 @@
 package com.nguyenquyen.vetautet.ddd.controller.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -7,9 +8,10 @@ import lombok.Data;
 @Data
 public class PlaceOrderMQRequest {
 
-    @NotNull
+    @NotNull(message = "Ticket ID is required")
     private Long ticketId;
 
-    @Min(1)
+    @Min(value = 1, message = "Quantity must be at least 1")
+    @Max(value = 10, message = "Quantity cannot exceed 10")
     private int quantity;
 }

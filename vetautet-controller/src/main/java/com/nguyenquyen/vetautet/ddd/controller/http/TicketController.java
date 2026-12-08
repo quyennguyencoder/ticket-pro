@@ -4,6 +4,7 @@ package com.nguyenquyen.vetautet.ddd.controller.http;
 import com.nguyenquyen.vetautet.ddd.application.model.TicketDTO;
 import com.nguyenquyen.vetautet.ddd.application.model.command.CreateTicketCommand;
 import com.nguyenquyen.vetautet.ddd.application.model.command.CreateTicketDetailCommand;
+import com.nguyenquyen.vetautet.ddd.application.model.command.UpdateTicketCommand;
 import com.nguyenquyen.vetautet.ddd.application.service.ticket.TicketAppService;
 import com.nguyenquyen.vetautet.ddd.controller.dto.CreateTicketFullRequest;
 import com.nguyenquyen.vetautet.ddd.controller.dto.UpdateTicketRequest;
@@ -13,7 +14,6 @@ import com.nguyenquyen.vetautet.ddd.controller.model.vo.ResultMessage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,7 +60,7 @@ public class TicketController {
      * @param request
      * @return ResultMessage<TicketDTO>
      */
-    @PostMapping("/create")
+    @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResultMessage<TicketDTO> createTicket(
             @Valid @RequestBody CreateTicketFullRequest request) {
@@ -79,15 +79,18 @@ public class TicketController {
     }
 
     @PutMapping("/{ticketId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResultMessage<TicketDTO> updateTicket(
             @PathVariable("ticketId") Long ticketId,
             @Valid @RequestBody UpdateTicketRequest updateRequest) {
         log.info("Updating ticket: {}", ticketId);
-        // TicketDTO ticketDTO = ticketAppService.updateTicket(ticketId, updateRequest);
-        return ResultUtil.data(null);
+        UpdateTicketCommand cmd = TicketControllerMapper.toUpdateCommand(updateRequest);
+        TicketDTO ticketDTO = ticketAppService.updateTicket(ticketId, cmd);
+        return ResultUtil.data(ticketDTO);
     }
 
     @PutMapping("/{ticketId}/active")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResultMessage<TicketDTO> activeTicket(@PathVariable("ticketId") Long ticketId) {
         log.info("Activating ticket: {}", ticketId);
         TicketDTO ticketDTO = ticketAppService.activeTicket(ticketId);
@@ -95,6 +98,7 @@ public class TicketController {
     }
 
     @PutMapping("/{ticketId}/inactive")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResultMessage<TicketDTO> inactiveTicket(@PathVariable("ticketId") Long ticketId) {
         log.info("Inactivating ticket: {}", ticketId);
         TicketDTO ticketDTO = ticketAppService.inactiveTicket(ticketId);
@@ -102,6 +106,7 @@ public class TicketController {
     }
 
     @DeleteMapping("/{ticketId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResultMessage<String> deleteTicket(@PathVariable("ticketId") Long ticketId) {
         log.info("Deleting ticket: {}", ticketId);
         ticketAppService.deleteTicket(ticketId);

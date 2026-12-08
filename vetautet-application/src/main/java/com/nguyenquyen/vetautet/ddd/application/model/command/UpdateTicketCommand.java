@@ -1,11 +1,14 @@
 package com.nguyenquyen.vetautet.ddd.application.model.command;
 
-import lombok.Data;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class UpdateTicketCommand {
     private String title;
     private String description;

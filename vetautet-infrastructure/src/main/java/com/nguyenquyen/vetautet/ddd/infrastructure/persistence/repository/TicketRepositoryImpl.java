@@ -4,19 +4,19 @@ package com.nguyenquyen.vetautet.ddd.infrastructure.persistence.repository;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.Ticket;
 import com.nguyenquyen.vetautet.ddd.domain.repository.TicketRepository;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.mapper.TicketJPAMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-@Service
+@Repository
 @Slf4j
+@RequiredArgsConstructor
 public class TicketRepositoryImpl implements TicketRepository {
 
-    @Autowired
-    private TicketJPAMapper ticketJPAMapper;
+    private final TicketJPAMapper ticketJPAMapper;
 
     @Override
     public List<Ticket> findAllActive() {

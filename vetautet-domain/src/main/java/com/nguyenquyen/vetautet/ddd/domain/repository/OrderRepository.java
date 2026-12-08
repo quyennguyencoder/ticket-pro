@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface OrderRepository {
     void insertOrder(String yearMonth, Order tickerOrder);
-    List<Object[]> findAll(String yearMonth);
+    List<Object[]> findAll(String yearMonth, Long userId);
     Object[] findByOrderNumber(String yearMonth, String orderNumber);
     List<Object[]> findByDateRange(String yearMonth, LocalDateTime startDate, LocalDateTime endDate);
 
@@ -16,5 +16,5 @@ public interface OrderRepository {
     boolean updateOrderStatus(String yearMonth, String orderNumber, Integer status);
 
     // cursor-based pagination: lastId=0 → first page, lastId>0 → WHERE id < lastId
-    List<Object[]> findPage(String yearMonth, long lastId, int limit);
+    List<Object[]> findPage(String yearMonth, Long userId, long lastId, int limit);
 }

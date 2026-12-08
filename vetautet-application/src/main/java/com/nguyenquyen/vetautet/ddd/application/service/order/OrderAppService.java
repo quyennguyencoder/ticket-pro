@@ -9,10 +9,10 @@ import com.nguyenquyen.vetautet.ddd.application.model.response.PlaceOrderRespons
 import java.util.List;
 
 public interface OrderAppService {
-    PlaceOrderResponse placeOrderSync(Long ticketId, int quantity);
-    List<OrderDTO> findAll(String yearMonth);
+    PlaceOrderResponse placeOrderSync(Long userId, Long ticketId, int quantity);
+    List<OrderDTO> findAll(String yearMonth, Long userId);
     OrderDTO findByOrderNumber(String orderNumber);
-    PagedOrdersDTO findPage(String yearMonth, long lastId, int limit);
+    PagedOrdersDTO findPage(String yearMonth, Long userId, long lastId, int limit);
     boolean cancelOrder(Long userId, String orderNumber);
     boolean systemCancelOrder(String orderNumber, String yearMonth);
     boolean processVnPayIpn(String orderNumber, String yearMonth);

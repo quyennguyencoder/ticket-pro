@@ -5,8 +5,8 @@ import com.nguyenquyen.vetautet.ddd.infrastructure.cache.redis.RedisInfrasServic
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,6 +15,7 @@ import java.util.Set;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class OrderCancelScheduleService {
 
     private static final String ZSET_KEY = "order:cancel";
@@ -22,8 +23,7 @@ public class OrderCancelScheduleService {
     // Thời gian chờ thanh toán trước khi tự động hủy - dùng chung cho ZADD (worker) và safety-net (DB scan)
     public static final long PAYMENT_TIMEOUT_MINUTES = 2;
 
-    @Autowired
-    private RedisInfrasService redisInfrasService;
+    private final RedisInfrasService redisInfrasService;
 
     @Data
     @NoArgsConstructor

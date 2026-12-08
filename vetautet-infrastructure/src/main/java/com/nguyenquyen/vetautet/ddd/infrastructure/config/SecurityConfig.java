@@ -43,7 +43,15 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/**").permitAll()
+                .requestMatchers(
+                    "/auth/**",
+                    "/ticket/active",
+                    "/ticket/{ticketId:\\d+}",
+                    "/ticket/*/detail/*",
+                    "/payment/vnpay/ipn",
+                    "/actuator/health",
+                    "/actuator/prometheus"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2

@@ -1,5 +1,12 @@
-# Chạy kèm với docker-compose-dev.yml để dùng chung pre-event-network:
-# docker compose -f docker-compose-dev.yml -f docker-compose-observability.yml up -d
+# Yêu cầu đã chạy docker-compose-dev.yml trước (tạo sẵn network pre-event-network):
+# docker compose -f environment/docker-compose-observability.yml up -d
+# Hoặc chạy gộp cả 2:
+# docker compose -f environment/docker-compose-dev.yml -f environment/docker-compose-observability.yml up -d
+# Trên Linux nếu cần node-exporter, thêm: --profile linux-host
+
+networks:
+  pre-event-network:
+    external: true
 
 services:
   prometheus:
@@ -27,7 +34,7 @@ services:
     container_name: pre-event-grafana
     hostname: grafana
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in the root .env file}
+      - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_SERVER_DOMAIN=localhost
       - GF_LOG_MODE=console file
@@ -44,6 +51,7 @@ services:
   node-exporter:
     image: prom/node-exporter:latest
     container_name: pre-event-node-exporter
+    profiles: ["linux-host"]
     restart: unless-stopped
     volumes:
       - /proc:/host/proc:ro
@@ -60,7 +68,7 @@ services:
       - pre-event-network
 
   mysqld-exporter:
-    image: prom/mysqld-exporter
+    image: prom/mysqld-exporter:v0.14.0
     container_name: pre-event-mysqld-exporter
     ports:
       - "9104:9104"
@@ -74,9 +82,7 @@ services:
       - '--collect.perf_schema.indexiowaits'
       - '--collect.global_status'
     environment:
-      - DATA_SOURCE_NAME=root:${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the root .env file}@tcp(mysql:3306)/
-    depends_on:
-      - mysql
+      - DATA_SOURCE_NAME=root:root@tcp(mysql:3306)/
     networks:
       - pre-event-network
 

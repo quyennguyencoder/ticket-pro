@@ -4,21 +4,21 @@ package com.nguyenquyen.vetautet.ddd.infrastructure.persistence.repository;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.OutboxEvent;
 import com.nguyenquyen.vetautet.ddd.domain.repository.OutboxEventRepository;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.mapper.OutboxEventJPAMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Service
+@Repository
 @Slf4j
+@RequiredArgsConstructor
 public class OutboxEventRepositoryImpl implements OutboxEventRepository {
 
-    @Autowired
-    private OutboxEventJPAMapper outboxEventJPAMapper;
+    private final OutboxEventJPAMapper outboxEventJPAMapper;
 
     @Override
     public void save(OutboxEvent event) {

@@ -2,7 +2,7 @@ package com.nguyenquyen.vetautet.ddd.application.service.order.cache;
 
 
 import com.nguyenquyen.vetautet.ddd.application.model.cache.TicketDetailCache;
-import com.nguyenquyen.vetautet.ddd.application.service.ticket.cache.TicketDetailCacheServiceRefactor;
+import com.nguyenquyen.vetautet.ddd.application.service.ticket.cache.TicketDetailCacheService;
 import com.nguyenquyen.vetautet.ddd.infrastructure.cache.redis.RedisInfrasService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public class TicketStockCacheService {
     private static final DefaultRedisScript<Long> SCRIPT_RESTORE =
             new DefaultRedisScript<>(LUA_RESTORE, Long.class);
 
-    private final TicketDetailCacheServiceRefactor ticketDetailCacheServiceRefactor;
+    private final TicketDetailCacheService ticketDetailCacheService;
 
     private final RedisInfrasService redisInfrasService;
 
@@ -51,7 +51,7 @@ public class TicketStockCacheService {
             return false;
         }
         // get stock_available from mysql
-        TicketDetailCache ticketDetailCache = ticketDetailCacheServiceRefactor.getTicketDetail(ticketId, null);
+        TicketDetailCache ticketDetailCache = ticketDetailCacheService.getTicketDetail(ticketId, null);
         if(ticketDetailCache == null || ticketDetailCache.getTicketDetail() == null) {
             return false;
         }
@@ -96,7 +96,7 @@ public class TicketStockCacheService {
 
     // Trả về giá hiệu lực: priceFlash nếu có, ngược lại priceOriginal. -1 nếu không tìm thấy ticket.
     public long getEffectivePrice(Long ticketId) {
-        TicketDetailCache cache = ticketDetailCacheServiceRefactor.getTicketDetail(ticketId, null);
+        TicketDetailCache cache = ticketDetailCacheService.getTicketDetail(ticketId, null);
         if (cache == null || cache.getTicketDetail() == null) return -1L;
         BigDecimal flash = cache.getTicketDetail().getPriceFlash();
         BigDecimal original = cache.getTicketDetail().getPriceOriginal();

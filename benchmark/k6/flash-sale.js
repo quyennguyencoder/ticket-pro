@@ -5,7 +5,7 @@
  *   k6 run flash-sale.js
  *
  * Chạy MQ (khi có):
- *   k6 run flash-sale.js -e ENDPOINT=/order/mq
+ *   k6 run flash-sale.js -e ENDPOINT=/api/v1/order/mq
  *
  * Tùy chỉnh:
  *   k6 run flash-sale.js -e TICKET_ID=3 -e STOCK=2000 -e TOTAL_USERS=2000
@@ -27,7 +27,7 @@ const TICKET_ID   = parseInt(__ENV.TICKET_ID   || '3');
 const QUANTITY    = parseInt(__ENV.QUANTITY    || '1');
 const ENDPOINT    = __ENV.ENDPOINT    || '/api/v1/order/sync';  // thay /api/v1/order/mq để so sánh
 const STOCK       = parseInt(__ENV.STOCK       || '2000');
-const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '100000'); // requests gửi đến server, không phải VUs
+const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '10000'); // requests gửi đến server, không phải VUs
 // VUS: Sync bị giới hạn bởi pool (50) → dùng 80~100
 //      MQ trả về ngay           → dùng 300~500
 const VUS         = parseInt(__ENV.VUS         || '500');
@@ -53,21 +53,46 @@ export const options = {
   summaryTrendStats: ['min', 'med', 'avg', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
 
-// ---------- Setup: warm cache ----------
+// ---------- Setup: warm cache & login ----------
 export function setup() {
-  const res = http.get(`${BASE_URL}/ticket/${TICKET_ID}`);
+  const res = http.get(`${BASE_URL}/api/v1/ticket/${TICKET_ID}`);
   const ok = check(res, { 'setup: ticket exists': (r) => r.status === 200 });
   if (!ok) {
     console.error(`[SETUP FAILED] Cannot warm cache for ticketId=${TICKET_ID}, status=${res.status}`);
   } else {
     console.log(`[SETUP OK] ticketId=${TICKET_ID} | stock=${STOCK} | endpoint=${ENDPOINT} | vus=${VUS} | totalUsers=${TOTAL_USERS}`);
   }
+
+  let token = __ENV.TOKEN || '';
+  if (!token) {
+    const email = __ENV.EMAIL || 'quyennguyencoder@gmail.com';
+    const password = __ENV.PASSWORD || 'quyennguyencoder@gmail.com';
+    const loginRes = http.post(
+      `${BASE_URL}/api/v1/auth/login`,
+      JSON.stringify({ email, password }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+    try {
+      const body = JSON.parse(loginRes.body);
+      token = body?.result?.accessToken || '';
+    } catch (_) {
+      token = '';
+    }
+    if (!token) {
+      console.warn(`[SETUP WARN] Login failed for ${email} (status=${loginRes.status}). Pass -e TOKEN=... or -e EMAIL=... -e PASSWORD=...`);
+    }
+  }
+  return { token };
 }
 
 // ---------- Main ----------
-export default function () {
+export default function (data) {
   const payload = JSON.stringify({ ticketId: TICKET_ID, quantity: QUANTITY });
-  const params  = { headers: { 'Content-Type': 'application/json' } };
+  const headers = { 'Content-Type': 'application/json' };
+  if (data?.token) {
+    headers['Authorization'] = `Bearer ${data.token}`;
+  }
+  const params = { headers };
 
   const start = Date.now();
   const res   = http.post(`${BASE_URL}${ENDPOINT}`, payload, params);

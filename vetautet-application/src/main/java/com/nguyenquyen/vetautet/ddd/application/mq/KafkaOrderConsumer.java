@@ -19,11 +19,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class KafkaOrderConsumer {
+
+    private static final AtomicLong MQ_ORDER_SEQ = new AtomicLong(0);
 
     private final IdempotencyKeyRepository idempotencyKeyRepository;
     private final TicketStockDomainService ticketStockDomainService;
@@ -64,7 +67,7 @@ public class KafkaOrderConsumer {
             return;
         }
 
-        String orderNumber = "MQ-" + message.getUserId() + "-" + System.currentTimeMillis();
+        String orderNumber = "MQ-" + message.getUserId() + "-" + MQ_ORDER_SEQ.incrementAndGet() + "-" + System.currentTimeMillis();
         String nTable = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
 
         Order order = new Order();

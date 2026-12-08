@@ -5,23 +5,26 @@ import com.nguyenquyen.vetautet.ddd.domain.model.entity.Order;
 import com.nguyenquyen.vetautet.ddd.domain.repository.OrderRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Service
+@Repository
 @Slf4j
+@RequiredArgsConstructor
 public class OrderRepositoryImpl implements OrderRepository {
 
-    @Autowired
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
     private static String tablePrefix = "order_";
 
     private String getTableName(String monthOrder) {
+        if (monthOrder == null || !monthOrder.matches("^\\d{6}$")) {
+            throw new IllegalArgumentException("Invalid yearMonth format: " + monthOrder);
+        }
         return tablePrefix + monthOrder;
     }
 
@@ -57,10 +60,12 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public List<Object[]> findAll(String yearMonth) {
+    public List<Object[]> findAll(String yearMonth, Long userId) {
         String tableName = getTableName(yearMonth);
-        String sql = "SELECT * FROM " + tableName + " ORDER BY created_at DESC";
-        return entityManager.createNativeQuery(sql).getResultList();
+        String sql = "SELECT * FROM " + tableName + " WHERE user_id = :userId ORDER BY created_at DESC";
+        return entityManager.createNativeQuery(sql)
+                .setParameter("userId", userId)
+                .getResultList();
     }
 
     @Override
@@ -107,10 +112,6 @@ public class OrderRepositoryImpl implements OrderRepository {
                     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
     // 2. Bộ nhớ đệm (Cache)
     private static final Map<String, Boolean> tableCreatedCache = new java.util.concurrent.ConcurrentHashMap<>();
-//    // use hashtable
-////    private static final Map<String, Boolean> tableCreatedCache = new Hashtable<>();
-//    // use hashmap
-//    private static final Map<String, Boolean> tableCreatedCache = new HashMap<>();
     @Override
     @Transactional
     public boolean updateOrderStatus(String yearMonth, String orderNumber, Integer status) {
@@ -125,16 +126,18 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public List<Object[]> findPage(String yearMonth, long lastId, int limit) {
+    public List<Object[]> findPage(String yearMonth, Long userId, long lastId, int limit) {
         String tableName = getTableName(yearMonth);
         if (lastId <= 0) {
-            String sql = "SELECT * FROM " + tableName + " ORDER BY id DESC LIMIT :limit";
+            String sql = "SELECT * FROM " + tableName + " WHERE user_id = :userId ORDER BY id DESC LIMIT :limit";
             return entityManager.createNativeQuery(sql)
+                    .setParameter("userId", userId)
                     .setParameter("limit", limit)
                     .getResultList();
         }
-        String sql = "SELECT * FROM " + tableName + " WHERE id < :lastId ORDER BY id DESC LIMIT :limit";
+        String sql = "SELECT * FROM " + tableName + " WHERE user_id = :userId AND id < :lastId ORDER BY id DESC LIMIT :limit";
         return entityManager.createNativeQuery(sql)
+                .setParameter("userId", userId)
                 .setParameter("lastId", lastId)
                 .setParameter("limit", limit)
                 .getResultList();

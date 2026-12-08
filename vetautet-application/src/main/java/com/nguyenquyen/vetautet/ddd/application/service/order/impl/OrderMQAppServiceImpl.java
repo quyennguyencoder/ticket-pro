@@ -4,6 +4,8 @@ package com.nguyenquyen.vetautet.ddd.application.service.order.impl;
 import com.alibaba.fastjson2.JSON;
 import com.nguyenquyen.vetautet.ddd.application.service.order.OrderMQAppService;
 import com.nguyenquyen.vetautet.ddd.application.service.order.cache.TicketStockCacheService;
+import com.nguyenquyen.vetautet.ddd.domain.exception.AppException;
+import com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.OrderQueue;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.OutboxEvent;
 import com.nguyenquyen.vetautet.ddd.domain.repository.OrderQueueRepository;
@@ -33,34 +35,33 @@ public class OrderMQAppServiceImpl implements OrderMQAppService {
     private final TransactionTemplate transactionTemplate;
 
     @Override
-    public OrderQueue placeOrderMQ(Long ticketId, int quantity) {
+    public OrderQueue placeOrderMQ(Long currentUserId, Long ticketId, int quantity) {
+        if (currentUserId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
         // 1. Redis LUA gate — fast gate, không thay đổi so với trước
         int redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
         if (redisResult == -1) {
             log.info("placeOrderMQ: cache miss for ticketId={}, warming up...", ticketId);
             boolean warmed = ticketStockCacheService.addStockAvailableToCache(ticketId);
             if (!warmed) {
-                throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.TICKET_NOT_FOUND);
+                throw new AppException(ErrorCode.TICKET_NOT_FOUND);
             }
             redisResult = ticketStockCacheService.decreaseStockCacheByLUA(ticketId, quantity);
         }
         if (redisResult == 0) {
             log.info("placeOrderMQ: Redis OOS for ticketId={}", ticketId);
-            throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.OUT_OF_STOCK);
+            throw new AppException(ErrorCode.OUT_OF_STOCK);
         }
 
         long unitPrice = ticketStockCacheService.getEffectivePrice(ticketId);
         if (unitPrice <= 0) {
             ticketStockCacheService.increaseStockCache(ticketId, quantity);
-            throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.PRICE_NOT_FOUND);
+            throw new AppException(ErrorCode.PRICE_NOT_FOUND);
         }
 
         // 2. Ghi order_queue + outbox_event trong cùng 1 transaction
         // Nếu bất kỳ write nào fail → cả 2 rollback → không còn trạng thái nửa vời
-        Long currentUserId = com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils.getCurrentUserId();
-        if (currentUserId == null) {
-            throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.UNAUTHORIZED);
-        }
         int userId = currentUserId.intValue();
         String token = "MQ-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
 
@@ -97,24 +98,18 @@ public class OrderMQAppServiceImpl implements OrderMQAppService {
             log.info("placeOrderMQ: queued token={} ticketId={}", token, ticketId);
             return queue;
 
-        } catch (com.nguyenquyen.vetautet.ddd.domain.exception.AppException e) {
+        } catch (AppException e) {
             throw e;
         } catch (Exception e) {
             // Transaction đã rollback — compensate Redis để không trừ stock oan
             ticketStockCacheService.increaseStockCache(ticketId, quantity);
             log.error("placeOrderMQ: transaction failed, compensated Redis for ticketId={}", ticketId, e);
-            throw new com.nguyenquyen.vetautet.ddd.domain.exception.AppException(com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode.SYSTEM_ERROR);
+            throw new AppException(ErrorCode.SYSTEM_ERROR);
         }
     }
 
     @Override
     public OrderQueue getOrderStatus(String token) {
         return orderQueueRepository.findByToken(token).orElse(null);
-    }
-
-    private OrderQueue failedQueue(String code, String msg) {
-        return new OrderQueue()
-                .setStatus(2)
-                .setMessage(code + ": " + msg);
     }
 }

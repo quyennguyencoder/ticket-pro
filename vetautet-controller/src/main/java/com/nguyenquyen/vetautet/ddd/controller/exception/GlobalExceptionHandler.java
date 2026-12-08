@@ -3,6 +3,7 @@ package com.nguyenquyen.vetautet.ddd.controller.exception;
 import com.nguyenquyen.vetautet.ddd.domain.exception.AppException;
 import com.nguyenquyen.vetautet.ddd.controller.model.enums.ResultUtil;
 import com.nguyenquyen.vetautet.ddd.controller.model.vo.ResultMessage;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindingResult;
@@ -39,6 +40,15 @@ public class GlobalExceptionHandler {
         }
         log.warn("Validation Exception: {}", errorMessage);
         return ResultUtil.error(400, errorMessage.toString());
+    }
+
+    /**
+     * Xử lý lỗi validation tham số (@RequestParam / @PathVariable) hoặc tham số không hợp lệ
+     */
+    @ExceptionHandler({ConstraintViolationException.class, IllegalArgumentException.class})
+    public ResultMessage<?> handleBadRequestException(Exception e) {
+        log.warn("Bad Request: {}", e.getMessage());
+        return ResultUtil.error(400, e.getMessage());
     }
 
     /**

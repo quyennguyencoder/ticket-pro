@@ -36,7 +36,7 @@ public class KafkaOrderProducer {
     }
 
     public void sendCancelMessage(CancelOrderMQMessage message) throws Exception {
-        kafkaTemplate.send("order-cancel-topic", message.getOrderNumber(), message)
+        kafkaTemplate.send(KafkaTopicConfig.ORDER_CANCEL_TOPIC, message.getOrderNumber(), message)
                 .get(5, TimeUnit.SECONDS);
         log.info("Đã gửi và nhận ACK hủy từ Kafka cho đơn: {}", message.getOrderNumber());
     }

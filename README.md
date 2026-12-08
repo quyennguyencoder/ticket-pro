@@ -72,11 +72,11 @@ Thay các giá trị `change-this` và `replace-with` bằng cấu hình phù h�
 ### 1. Khởi động infrastructure
 
 ```bash
-# Chạy từ thư mục gốc dự án để Docker Compose nạp file .env
-docker compose --env-file .env -f environment/docker-compose-dev.yml up -d
+# Chạy từ thư mục gốc dự án (không cần --env-file .env)
+docker compose -f environment/docker-compose-dev.yml up -d
 
 # Observability (tùy chọn): Prometheus, Grafana, Exporters, ELK
-docker compose --env-file .env -f environment/docker-compose-dev.yml -f environment/docker-compose-observability.yml up -d
+docker compose -f environment/docker-compose-observability.yml up -d
 ```
 
 | Service | URL / Port |

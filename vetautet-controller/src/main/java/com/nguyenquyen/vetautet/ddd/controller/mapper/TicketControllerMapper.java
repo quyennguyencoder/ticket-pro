@@ -4,10 +4,15 @@ package com.nguyenquyen.vetautet.ddd.controller.mapper;
 
 import com.nguyenquyen.vetautet.ddd.application.model.command.CreateTicketCommand;
 import com.nguyenquyen.vetautet.ddd.application.model.command.CreateTicketDetailCommand;
+import com.nguyenquyen.vetautet.ddd.application.model.command.UpdateTicketCommand;
 import com.nguyenquyen.vetautet.ddd.controller.dto.CreateTicketDetailRequest;
 import com.nguyenquyen.vetautet.ddd.controller.dto.CreateTicketRequest;
+import com.nguyenquyen.vetautet.ddd.controller.dto.UpdateTicketRequest;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 
 /**
  * Controller Layer Mapper
@@ -45,6 +50,22 @@ public class TicketControllerMapper {
         cmd.setPriceFlash(toBigDecimal(req.getPriceFlash()));
         cmd.setStockPrepared(req.getStockPrepared() != null ? req.getStockPrepared() : false);
         return cmd;
+    }
+
+    /**
+     * UpdateTicketRequest → UpdateTicketCommand
+     */
+    public static UpdateTicketCommand toUpdateCommand(UpdateTicketRequest req) {
+        return UpdateTicketCommand.builder()
+                .title(req.getName())
+                .description(req.getDescription())
+                .validFrom(toLocalDateTime(req.getStartTime()))
+                .validTo(toLocalDateTime(req.getEndTime()))
+                .build();
+    }
+
+    private static LocalDateTime toLocalDateTime(Date date) {
+        return date != null ? date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime() : null;
     }
 
     /**

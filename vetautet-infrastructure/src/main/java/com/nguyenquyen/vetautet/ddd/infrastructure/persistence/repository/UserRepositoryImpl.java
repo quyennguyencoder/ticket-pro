@@ -4,11 +4,11 @@ import com.nguyenquyen.vetautet.ddd.domain.model.entity.User;
 import com.nguyenquyen.vetautet.ddd.domain.repository.UserRepository;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.mapper.UserJPAMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Service
+@Repository
 @RequiredArgsConstructor
 public class UserRepositoryImpl implements UserRepository {
 

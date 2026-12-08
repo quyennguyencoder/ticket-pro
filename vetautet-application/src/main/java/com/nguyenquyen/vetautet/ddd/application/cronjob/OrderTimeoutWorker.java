@@ -2,8 +2,8 @@ package com.nguyenquyen.vetautet.ddd.application.cronjob;
 
 import com.nguyenquyen.vetautet.ddd.infrastructure.mq.CancelOrderMQMessage;
 import com.nguyenquyen.vetautet.ddd.infrastructure.mq.KafkaOrderProducer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -19,15 +19,13 @@ import java.util.List;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class OrderTimeoutWorker {
 
     private static final int BATCH_SIZE = 100;
 
-    @Autowired
-    private OrderCancelScheduleService orderCancelScheduleService;
-
-    @Autowired
-    private KafkaOrderProducer kafkaOrderProducer;
+    private final OrderCancelScheduleService orderCancelScheduleService;
+    private final KafkaOrderProducer kafkaOrderProducer;
 
     @Scheduled(fixedDelay = 3000)
     public void pollAndDispatch() {

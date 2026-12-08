@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Run a single test**: `mvn test -Dtest=TestClassName#testMethodName`
 - **Start infrastructure**: 
   - Core (MySQL, Redis, Kafka, Kafka UI): `docker compose -f environment/docker-compose-dev.yml up -d`
-  - Observability (Prometheus, Grafana, ELK): `docker compose -f environment/docker-compose-dev.yml -f environment/docker-compose-observability.yml up -d`
+  - Observability (Prometheus, Grafana, ELK): `docker compose -f environment/docker-compose-observability.yml up -d`
 - **Run Load Tests**: `k6 run benchmark/k6/flash-sale.js`
 
 ## Architecture & Structure

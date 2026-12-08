@@ -5,14 +5,14 @@ import com.nguyenquyen.vetautet.ddd.domain.model.entity.PaymentTransaction;
 import com.nguyenquyen.vetautet.ddd.domain.repository.PaymentRepository;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.dataobject.PaymentTransactionDO;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.mapper.PaymentJPAMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 public class PaymentRepositoryImpl implements PaymentRepository {
-    @Autowired
-    private PaymentJPAMapper paymentJPAMapper;
+    private final PaymentJPAMapper paymentJPAMapper;
     @Override
     public boolean save(PaymentTransaction transaction) {
         PaymentTransactionDO dataObject = new PaymentTransactionDO();

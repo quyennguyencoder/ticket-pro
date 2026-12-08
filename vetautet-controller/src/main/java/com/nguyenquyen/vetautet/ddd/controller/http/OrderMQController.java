@@ -6,22 +6,24 @@ import com.nguyenquyen.vetautet.ddd.application.service.order.OrderMQAppService;
 import com.nguyenquyen.vetautet.ddd.controller.dto.PlaceOrderMQRequest;
 import com.nguyenquyen.vetautet.ddd.controller.model.enums.ResultUtil;
 import com.nguyenquyen.vetautet.ddd.controller.model.vo.ResultMessage;
+import com.nguyenquyen.vetautet.ddd.domain.exception.AppException;
+import com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode;
 import com.nguyenquyen.vetautet.ddd.domain.model.entity.OrderQueue;
+import com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/order/mq")
 @Slf4j
-// --- BACKDOOR CHO K6 LOAD TESTING: Tạm thời tắt yêu cầu đăng nhập ---
-// @PreAuthorize("hasRole('ROLE_USER')")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ROLE_USER')")
 public class OrderMQController {
 
-    @Autowired
-    private OrderMQAppService orderMQAppService;
+    private final OrderMQAppService orderMQAppService;
 
     /**
      * Async order via Kafka. Returns PlaceOrderResponse (same format as /order/sync).
@@ -31,8 +33,12 @@ public class OrderMQController {
      */
     @PostMapping
     public ResultMessage<PlaceOrderResponse> placeOrderMQ(@Valid @RequestBody PlaceOrderMQRequest request) {
-        log.info("OrderMQController:->placeOrderMQ | ticketId={} qty={}", request.getTicketId(), request.getQuantity());
-        OrderQueue queue = orderMQAppService.placeOrderMQ(request.getTicketId(), request.getQuantity());
+        Long userId = SecurityUtils.getCurrentUserId();
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        log.info("OrderMQController:->placeOrderMQ | userId={} ticketId={} qty={}", userId, request.getTicketId(), request.getQuantity());
+        OrderQueue queue = orderMQAppService.placeOrderMQ(userId, request.getTicketId(), request.getQuantity());
         return ResultUtil.data(PlaceOrderResponse.success(queue.getToken()));
     }
 
@@ -41,7 +47,19 @@ public class OrderMQController {
      */
     @GetMapping("/status/{token}")
     public ResultMessage<OrderQueue> getOrderStatus(@PathVariable("token") String token) {
-        log.info("OrderMQController:->getOrderStatus | token={}", token);
-        return ResultUtil.data(orderMQAppService.getOrderStatus(token));
+        Long userId = SecurityUtils.getCurrentUserId();
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        log.info("OrderMQController:->getOrderStatus | userId={} token={}", userId, token);
+        OrderQueue queue = orderMQAppService.getOrderStatus(token);
+        if (queue == null) {
+            throw new AppException(ErrorCode.NOT_FOUND);
+        }
+        if (queue.getUserId() != userId.intValue()) {
+            log.warn("IDOR attempt! User {} tried to view order queue token {}", userId, token);
+            throw new AppException(ErrorCode.FORBIDDEN);
+        }
+        return ResultUtil.data(queue);
     }
 }

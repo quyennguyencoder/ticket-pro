@@ -2,17 +2,17 @@ package com.nguyenquyen.vetautet.ddd.application.mq;
 
 import com.nguyenquyen.vetautet.ddd.application.service.order.OrderAppService;
 import com.nguyenquyen.vetautet.ddd.infrastructure.mq.CancelOrderMQMessage;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class KafkaCancelOrderConsumer {
 
-    @Autowired
-    private OrderAppService orderAppService;
+    private final OrderAppService orderAppService;
 
     @KafkaListener(topics = "order-cancel-topic", groupId = "cancel-consumer-group")
     public void processCancel(CancelOrderMQMessage message) {

@@ -21,7 +21,7 @@ public class RedisInfrasServiceImpl  implements RedisInfrasService {
     private RedisTemplate<String, Object> redisTemplate;
     @Override
     public void setString(String key, String value) {
-        if (StringUtils.hasLength(key)) { // null or ''
+        if (!StringUtils.hasLength(key)) { // null or ''
             return;
         }
         redisTemplate.opsForValue().set(key, value);
@@ -115,7 +115,8 @@ public class RedisInfrasServiceImpl  implements RedisInfrasService {
 
     @Override
     public int getInt(String key) {
-        return (int) redisTemplate.opsForValue().get(key);
+        Object val = redisTemplate.opsForValue().get(key);
+        return val instanceof Number ? ((Number) val).intValue() : 0;
     }
 
 

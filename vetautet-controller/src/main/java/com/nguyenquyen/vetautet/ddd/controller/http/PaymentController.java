@@ -2,14 +2,18 @@ package com.nguyenquyen.vetautet.ddd.controller.http;
 
 
 import com.nguyenquyen.vetautet.ddd.application.service.payment.PaymentAppService;
+import com.nguyenquyen.vetautet.ddd.controller.dto.CreatePaymentRequest;
 import com.nguyenquyen.vetautet.ddd.controller.model.enums.ResultUtil;
 import com.nguyenquyen.vetautet.ddd.controller.model.vo.ResultMessage;
+import com.nguyenquyen.vetautet.ddd.domain.exception.AppException;
+import com.nguyenquyen.vetautet.ddd.domain.exception.ErrorCode;
+import com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.view.RedirectView;
 
 import java.io.UnsupportedEncodingException;
 import java.util.Enumeration;
@@ -24,21 +28,24 @@ public class PaymentController {
     private final PaymentAppService paymentAppService;
 
     // 1. Tạo thanh toán
-    @PostMapping("/create")
+    @PostMapping
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResultMessage<String> paymentOrder(
-            @RequestParam("orderNumber") String orderNumber,
-            @RequestParam(value = "method", defaultValue = "VNPAY") String method,
+            @Valid @RequestBody CreatePaymentRequest body,
             HttpServletRequest request
     ) throws UnsupportedEncodingException {
-        // Tạm bỏ userId vì có thể trích xuất từ Token, nhưng ở đây dùng clientIp
-        Long userId = com.nguyenquyen.vetautet.ddd.infrastructure.security.SecurityUtils.getCurrentUserId();
+        Long userId = SecurityUtils.getCurrentUserId();
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
         String ip = request.getHeader("X-Forwarded-For");
         String clientIp = (ip != null && !ip.isEmpty()) ? ip.split(",")[0].trim() : request.getRemoteAddr();
         if ("0:0:0:0:0:0:0:1".equals(clientIp)) {
             clientIp = "127.0.0.1";
         }
-        log.info("Controller:->paymentOrder | userId={}, orderNumber={}, method={}, clientIp={}", userId, orderNumber, method, clientIp);
-        String redirectUrl = paymentAppService.paymentOrder(userId, orderNumber, method, clientIp);
+        String method = (body.getMethod() != null && !body.getMethod().isBlank()) ? body.getMethod() : "VNPAY";
+        log.info("Controller:->paymentOrder | userId={}, orderNumber={}, method={}, clientIp={}", userId, body.getOrderNumber(), method, clientIp);
+        String redirectUrl = paymentAppService.paymentOrder(userId, body.getOrderNumber(), method, clientIp);
         return ResultUtil.data(redirectUrl);
     }
 

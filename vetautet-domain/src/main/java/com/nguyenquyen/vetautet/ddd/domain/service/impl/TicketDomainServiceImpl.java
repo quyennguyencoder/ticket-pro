@@ -72,22 +72,38 @@ public class TicketDomainServiceImpl implements TicketDomainService {
 
     @Override
     public Ticket updateTicket(Long ticketId, Ticket ticket) {
-        return null;
+        Ticket existing = getTicketById(ticketId);
+        validateTicketUpdate(existing, ticket);
+        existing.setName(ticket.getName());
+        existing.setDescription(ticket.getDescription());
+        existing.setStartTime(ticket.getStartTime());
+        existing.setEndTime(ticket.getEndTime());
+        existing.setUpdatedAt(LocalDateTime.now());
+        return ticketRepository.save(existing);
     }
 
     @Override
     public Ticket activeTicket(Long ticketId) {
-        return null;
+        Ticket existing = getTicketById(ticketId);
+        existing.setStatus(1);
+        existing.setUpdatedAt(LocalDateTime.now());
+        return ticketRepository.save(existing);
     }
 
     @Override
     public Ticket inactiveTicket(Long ticketId) {
-        return null;
+        Ticket existing = getTicketById(ticketId);
+        existing.setStatus(0);
+        existing.setUpdatedAt(LocalDateTime.now());
+        return ticketRepository.save(existing);
     }
 
     @Override
     public void deleteTicket(Long ticketId) {
-
+        Ticket existing = getTicketById(ticketId);
+        existing.setStatus(2);
+        existing.setUpdatedAt(LocalDateTime.now());
+        ticketRepository.save(existing);
     }
 
     @Override

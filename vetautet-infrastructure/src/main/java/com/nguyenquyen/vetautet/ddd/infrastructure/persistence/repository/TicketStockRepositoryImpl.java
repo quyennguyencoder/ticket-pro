@@ -3,16 +3,16 @@ package com.nguyenquyen.vetautet.ddd.infrastructure.persistence.repository;
 
 import com.nguyenquyen.vetautet.ddd.domain.repository.TicketStockRepository;
 import com.nguyenquyen.vetautet.ddd.infrastructure.persistence.mapper.TicketStockJPAMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
-@Service
+@Repository
 @Slf4j
+@RequiredArgsConstructor
 public class TicketStockRepositoryImpl implements TicketStockRepository {
 
-    @Autowired
-    private TicketStockJPAMapper ticketStockJPAMapper;
+    private final TicketStockJPAMapper ticketStockJPAMapper;
 
     @Override
     public boolean decreaseStockByAtomicUpdate(Long ticketId, int quantity) {
