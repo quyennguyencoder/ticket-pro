@@ -2,23 +2,25 @@ CREATE DATABASE IF NOT EXISTS vetautet
     DEFAULT CHARSET = utf8mb4
     COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `vetautet`.`users` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`users` (
                                                   `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
     `email` VARCHAR(100) NOT NULL COMMENT 'Email user, unique',
     `password` VARCHAR(255) NULL COMMENT 'Password hash, null if created by social login',
     `social_id` VARCHAR(100) NULL COMMENT 'Social ID (e.g. Google ID)',
+    `keycloak_id` VARCHAR(64) NULL COMMENT 'Keycloak subject UUID',
     `role` VARCHAR(50) NOT NULL DEFAULT 'ROLE_USER' COMMENT 'User role',
     `avatar_url` TEXT NULL COMMENT 'User avatar URL',
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Last update time',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Creation time',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_email` (`email`),
+    UNIQUE KEY `uk_keycloak_id` (`keycloak_id`),
     KEY `idx_social_id` (`social_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'User table';
 
 
 -- 1. ticket table
-CREATE TABLE IF NOT EXISTS `vetautet`.`ticket` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`ticket` (
      `id` BIGINT(20)  NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
     `name` VARCHAR(50) NOT NULL COMMENT 'ticket name',
     `description` TEXT COMMENT 'ticket description',
@@ -34,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`ticket` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'ticket table';
 
 -- 2. ticket detail (item) table
-CREATE TABLE IF NOT EXISTS `vetautet`.`ticket_item` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`ticket_item` (
     `id` BIGINT(20)  NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
     `name` VARCHAR(50) NOT NULL COMMENT 'Ticket title',
     `description` TEXT COMMENT 'Ticket description',
@@ -57,13 +59,13 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`ticket_item` (
 
 -- INSERT MOCK DATA
 -- Insert data into `ticket` table
-INSERT INTO `vetautet`.`ticket` (`name`, `description`, `start_time`, `end_time`, `status`, `updated_at`, `created_at`)
+INSERT INTO `ticket_pro`.`ticket` (`name`, `description`, `start_time`, `end_time`, `status`, `updated_at`, `created_at`)
 VALUES
     ('Đợt Mở Bán Vé Ngày 12/12', 'Sự kiện mở bán vé đặc biệt cho ngày 12/12', '2024-12-12 00:00:00', '2024-12-12 23:59:59', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
     ('Đợt Mở Bán Vé Ngày 01/01', 'Sự kiện mở bán vé cho ngày đầu năm mới 01/01', '2025-01-01 00:00:00', '2025-01-01 23:59:59', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- Insert data into `ticket_item` table corresponding to each event in `ticket` table
-INSERT INTO `vetautet`.`ticket_item` (`name`, `description`, `stock_initial`, `stock_available`, `is_stock_prepared`, `price_original`, `price_flash`, `sale_start_time`, `sale_end_time`, `status`, `activity_id`, `updated_at`, `created_at`)
+INSERT INTO `ticket_pro`.`ticket_item` (`name`, `description`, `stock_initial`, `stock_available`, `is_stock_prepared`, `price_original`, `price_flash`, `sale_start_time`, `sale_end_time`, `status`, `activity_id`, `updated_at`, `created_at`)
 VALUES
     -- Ticket items for the 12/12 event
     ('Vé Sự Kiện 12/12 - Hạng Phổ Thông', 'Vé phổ thông cho sự kiện ngày 12/12', 1000, 1000, 0, 100000, 10000, '2024-12-12 00:00:00', '2024-12-12 23:59:59', 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -74,7 +76,7 @@ VALUES
     ('Vé Sự Kiện 01/01 - Hạng VIP', 'Vé VIP cho sự kiện ngày 01/01', 1000, 1000, 0, 200000, 15000, '2025-01-01 00:00:00', '2025-01-01 23:59:59', 1, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- 3. order table
-CREATE TABLE IF NOT EXISTS `vetautet`.`order_202604` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`order_202604` (
     id INT(8) NOT NULL AUTO_INCREMENT COMMENT 'Unique ticket sales ID',
     user_id INT(8) NOT NULL  COMMENT 'userId',
 
@@ -96,11 +98,11 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`order_202604` (
     KEY index_usr_id (user_id)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'order table';
 -- insert data: Tạo đơn hàng
-INSERT INTO `vetautet`.`order_202604` (order_number, user_id, ticket_id, quantity, order_status, total_amount, terminal_id, order_date, order_notes)
+INSERT INTO `ticket_pro`.`order_202604` (order_number, user_id, ticket_id, quantity, order_status, total_amount, terminal_id, order_date, order_notes)
 VALUES ('ORD2025020001', 1001, 1, 2, 0, 5.600, 'POS001', '2025-02-28 10:00:00', 'Family trip');
 
 -- 4. order detail table
-CREATE TABLE IF NOT EXISTS `vetautet`.`order_details_202502` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`order_details_202502` (
  id INT(8) NOT NULL AUTO_INCREMENT COMMENT 'Unique ticket sales ID',
  ticket_item_id BIGINT(20) NOT NULL COMMENT 'ticket detail ID',
  order_number VARCHAR(50) NOT NULL COMMENT 'Reference to the order number',
@@ -122,7 +124,7 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`order_details_202502` (
 
 
 -- Thêm 4 vé vào đơn hàng
-INSERT INTO `vetautet`.`order_details_202502` (ticket_item_id, order_number, passenger_name, passenger_id, departure_station, arrival_station, departure_time, seat_class, seat_number, ticket_price)
+INSERT INTO `ticket_pro`.`order_details_202502` (ticket_item_id, order_number, passenger_name, passenger_id, departure_station, arrival_station, departure_time, seat_class, seat_number, ticket_price)
 VALUES
     (4,'ORD2025020001', 'Nguyen Van A', 'ID12345678', 'SGN', 'HAN', '2025-03-01 08:00:00', 'Economy', 'A1', 1.400),
     (4,'ORD2025020001', 'Nguyen Van B', 'ID12345679', 'SGN', 'HAN', '2025-03-01 08:00:00', 'Economy', 'A2', 1.400),
@@ -130,7 +132,7 @@ VALUES
     (4,'ORD2025020001', 'Nguyen Van D', 'ID12345681', 'SGN', 'HAN', '2025-03-01 08:00:00', 'Economy', 'A4', 1.400);
 
 -- 5. payment table
-CREATE TABLE IF NOT EXISTS `vetautet`.`payment_transaction` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`payment_transaction` (
    `id` BIGINT NOT NULL AUTO_INCREMENT,
    `payment_id` VARCHAR(64) NOT NULL COMMENT 'Mã thanh toán duy nhất (UUID)',
    `order_number` VARCHAR(50) NOT NULL COMMENT 'Liên kết với bảng Order',
@@ -167,7 +169,7 @@ CREATE TABLE order_queue (
 );
 
 -- 7. outbox_event table
-CREATE TABLE IF NOT EXISTS `vetautet`.`outbox_event` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`outbox_event` (
     `id`           BIGINT AUTO_INCREMENT PRIMARY KEY,
     `aggregate_id` VARCHAR(64)  NOT NULL COMMENT 'Token của order — dùng để idempotency check phía consumer',
     `event_type`   VARCHAR(64)  NOT NULL COMMENT 'Loại event, ví dụ: ORDER_PLACED',
@@ -179,11 +181,11 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`outbox_event` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Outbox event table — đảm bảo atomicity giữa DB write và Kafka publish';
 
 -- 8. idempotency_key table — consumer gate chống Kafka retry duplicate
-CREATE TABLE IF NOT EXISTS `vetautet`.`idempotency_key` (
+CREATE TABLE IF NOT EXISTS `ticket_pro`.`idempotency_key` (
     `token`      VARCHAR(64) NOT NULL COMMENT 'Unique token từ PlaceOrderMQMessage',
     `created_at` DATETIME    NOT NULL COMMENT 'Thời điểm consumer nhận lần đầu',
     `expires_at` DATETIME    NOT NULL COMMENT 'TTL — dùng cho cleanup job',
     PRIMARY KEY (`token`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Idempotency gate — INSERT IGNORE prevents duplicate processing';
 
-CREATE INDEX idx_idempotency_expires_at ON `vetautet`.`idempotency_key` (`expires_at`);
+CREATE INDEX idx_idempotency_expires_at ON `ticket_pro`.`idempotency_key` (`expires_at`);

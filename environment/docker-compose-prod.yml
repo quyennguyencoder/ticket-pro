@@ -1,5 +1,5 @@
 networks:
-  vetautet-network:
+  ticket-pro-network:
     driver: bridge
 
 volumes:
@@ -11,7 +11,7 @@ services:
   # 1. Database MySQL (Ép dùng ít RAM)
   mysql:
     image: mysql:8.0
-    container_name: vetautet-mysql
+    container_name: ticket-pro-mysql
     restart: unless-stopped
     command: [
       '--character-set-server=utf8mb4',
@@ -21,7 +21,7 @@ services:
     ]
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the root .env file}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-vetautet}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ticket_pro}
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
@@ -32,12 +32,12 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - vetautet-network
+      - ticket-pro-network
 
   # 2. Redis Cache (Giới hạn RAM tránh OOM)
   redis:
     image: redis:7.2-alpine
-    container_name: vetautet-redis
+    container_name: ticket-pro-redis
     restart: unless-stopped
     command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}"]
     environment:
@@ -52,12 +52,12 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - vetautet-network
+      - ticket-pro-network
 
   # 3. Apache Kafka (Ép dùng tối đa 256MB RAM)
   kafka:
     image: apache/kafka:3.7.0
-    container_name: vetautet-kafka
+    container_name: ticket-pro-kafka
     restart: unless-stopped
     ports:
       - "9094:9094"
@@ -68,11 +68,11 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://vetautet-kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://ticket-pro-kafka:9092,EXTERNAL://localhost:9094
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@vetautet-kafka:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@ticket-pro-kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
@@ -82,26 +82,25 @@ services:
       timeout: 10s
       retries: 10
     networks:
-      - vetautet-network
+      - ticket-pro-network
 
   # 4. Ứng dụng Backend (Ép Spring Boot dùng tối đa 300MB RAM)
   app:
     image: ${DOCKER_USERNAME:?Set DOCKER_USERNAME in the root .env file}/ticket-pro:latest
-    container_name: vetautet-backend
+    container_name: ticket-pro-backend
     restart: unless-stopped
     expose:
       - "8080"
     environment:
       JAVA_TOOL_OPTIONS: "-Xmx300m -Xms300m"
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-vetautet}?useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-ticket_pro}?useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-root}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the root .env file}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the root .env file}
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: vetautet-kafka:9092
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the root .env file}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in the root .env file}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ticket-pro-kafka:9092
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:?Set KEYCLOAK_ISSUER_URI in the root .env file}
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:?Set VNPAY_TMN_CODE in the root .env file}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:?Set VNPAY_HASH_SECRET in the root .env file}
       VNPAY_URL: ${VNPAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
@@ -114,12 +113,12 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - vetautet-network
+      - ticket-pro-network
 
   # 5. Nginx Reverse Proxy
   nginx:
     image: nginx:alpine
-    container_name: vetautet-nginx
+    container_name: ticket-pro-nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -129,4 +128,4 @@ services:
     depends_on:
       - app
     networks:
-      - vetautet-network
+      - ticket-pro-network
