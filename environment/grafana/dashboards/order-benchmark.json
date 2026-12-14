@@ -25,12 +25,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[1m]))",
+          "expr": "sum(irate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[1m]))",
           "legendFormat": "Sync (sync)"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\"}[1m]))",
+          "expr": "sum(irate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[1m]))",
           "legendFormat": "MQ (async)"
         }
       ]
@@ -55,22 +55,22 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))",
           "legendFormat": "Sync p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))",
           "legendFormat": "MQ p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))",
           "legendFormat": "Sync p99"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))",
           "legendFormat": "MQ p99"
         }
       ]
@@ -84,7 +84,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 300 }, { "color": "red", "value": 700 }] }, "unit": "reqps" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[1m]))", "legendFormat": "RPS" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[1m]))", "legendFormat": "RPS" }]
     },
 
     {
@@ -93,7 +93,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.01 }, { "color": "red", "value": 0.05 }] }, "unit": "percentunit" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))", "legendFormat": "Error %" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[30s]))", "legendFormat": "Error %" }]
     },
 
     {
@@ -102,7 +102,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.5 }, { "color": "red", "value": 2 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p95" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))", "legendFormat": "p95" }]
     },
 
     {
@@ -111,7 +111,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }]
     },
 
     {
@@ -120,7 +120,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 5000 }, { "color": "red", "value": 9000 }] }, "unit": "short" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "tomcat_connections_current_connections{application=\"xxxx.com\"}", "legendFormat": "connections" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "tomcat_connections_current_connections{application=\"ticket-pro\"}", "legendFormat": "connections" }]
     },
 
     {
@@ -136,9 +136,9 @@
       },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))", "legendFormat": "client_error" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))", "legendFormat": "client_error" }
       ]
     },
 
@@ -149,13 +149,13 @@
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p50" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p95" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))", "legendFormat": "p50" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))", "legendFormat": "p95" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))", "legendFormat": "p99" }
       ]
     },
 
-    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 21 }, "id": 110, "title": "HTTP — /order/mq (Async Kafka)", "type": "row" },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 21 }, "id": 110, "title": "HTTP — /order/async (Async Kafka)", "type": "row" },
 
     {
       "id": 11, "type": "stat", "title": "MQ — RPS",
@@ -163,7 +163,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 500 }, { "color": "red", "value": 1000 }] }, "unit": "reqps" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\"}[1m]))", "legendFormat": "RPS" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(irate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[1m]))", "legendFormat": "RPS" }]
     },
 
     {
@@ -172,7 +172,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.01 }, { "color": "red", "value": 0.05 }] }, "unit": "percentunit" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\"}[30s]))", "legendFormat": "Error %" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[30s]))", "legendFormat": "Error %" }]
     },
 
     {
@@ -181,7 +181,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.3 }, { "color": "red", "value": 1 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))", "legendFormat": "p95" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))", "legendFormat": "p95" }]
     },
 
     {
@@ -190,7 +190,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.5 }, { "color": "red", "value": 2 }] }, "unit": "s" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))", "legendFormat": "p99" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))", "legendFormat": "p99" }]
     },
 
     {
@@ -200,7 +200,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 100 }, { "color": "red", "value": 500 }] }, "unit": "short" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(kafka_consumer_fetch_manager_records_lag{application=\"xxxx.com\"})", "legendFormat": "lag" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(kafka_consumer_fetch_manager_records_lag{application=\"ticket-pro\"})", "legendFormat": "lag" }]
     },
 
     {
@@ -216,9 +216,9 @@
       },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success (queued)" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/mq\", outcome=\"CLIENT_ERROR\"}[15s]))",  "legendFormat": "client_error (oos)" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\", outcome=\"SUCCESS\"}[15s]))",      "legendFormat": "success (queued)" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\", outcome=\"SERVER_ERROR\"}[15s]))", "legendFormat": "error" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/async\", outcome=\"CLIENT_ERROR\"}[15s]))",  "legendFormat": "client_error (oos)" }
       ]
     },
 
@@ -229,9 +229,9 @@
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))", "legendFormat": "p50" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))", "legendFormat": "p95" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/mq\"}[15s])) by (le))", "legendFormat": "p99" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))", "legendFormat": "p50" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))", "legendFormat": "p95" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/async\"}[15s])) by (le))", "legendFormat": "p99" }
       ]
     },
 
@@ -242,7 +242,7 @@
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 34 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 } } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(kafka_producer_record_send_total{application=\"xxxx.com\"}[15s]))", "legendFormat": "records sent/s" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(kafka_producer_record_send_total{application=\"ticket-pro\"}[15s]))", "legendFormat": "records sent/s" }]
     },
 
     {
@@ -250,7 +250,7 @@
       "gridPos": { "h": 7, "w": 8, "x": 8, "y": 34 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 } } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(kafka_consumer_fetch_manager_records_consumed_total{application=\"xxxx.com\"}[15s]))", "legendFormat": "records consumed/s" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(rate(kafka_consumer_fetch_manager_records_consumed_total{application=\"ticket-pro\"}[15s]))", "legendFormat": "records consumed/s" }]
     },
 
     {
@@ -259,7 +259,7 @@
       "gridPos": { "h": 7, "w": 8, "x": 16, "y": 34 },
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 }, "color": { "fixedColor": "orange", "mode": "fixed" } } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(kafka_consumer_fetch_manager_records_lag{application=\"xxxx.com\"})", "legendFormat": "consumer lag" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "sum(kafka_consumer_fetch_manager_records_lag{application=\"ticket-pro\"})", "legendFormat": "consumer lag" }]
     },
 
     { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 41 }, "id": 130, "title": "HikariCP — DB Connection Pool", "type": "row" },
@@ -271,7 +271,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "min": 0, "max": 50, "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 35 }, { "color": "red", "value": 48 }] }, "unit": "short" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdMarkers": true },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_active{application=\"xxxx.com\"}", "legendFormat": "active" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_active{application=\"ticket-pro\"}", "legendFormat": "active" }]
     },
 
     {
@@ -281,7 +281,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "min": 0, "max": 100, "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 10 }] }, "unit": "short" } },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdMarkers": true },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_pending{application=\"xxxx.com\"}", "legendFormat": "pending" }]
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_pending{application=\"ticket-pro\"}", "legendFormat": "pending" }]
     },
 
     {
@@ -298,9 +298,9 @@
       },
       "options": { "tooltip": { "mode": "multi" } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_active{application=\"xxxx.com\"}",  "legendFormat": "active" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_idle{application=\"xxxx.com\"}",    "legendFormat": "idle" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_pending{application=\"xxxx.com\"}", "legendFormat": "pending" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_active{application=\"ticket-pro\"}",  "legendFormat": "active" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_idle{application=\"ticket-pro\"}",    "legendFormat": "idle" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "hikaricp_connections_pending{application=\"ticket-pro\"}", "legendFormat": "pending" }
       ]
     },
 
@@ -311,8 +311,8 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"xxxx.com\"}[15s])) by (le))", "legendFormat": "acquire p95" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"xxxx.com\"}[15s])) by (le))", "legendFormat": "acquire p99" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.95, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"ticket-pro\"}[15s])) by (le))", "legendFormat": "acquire p95" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "histogram_quantile(0.99, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"ticket-pro\"}[15s])) by (le))", "legendFormat": "acquire p99" }
       ]
     },
 
@@ -378,8 +378,8 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "decmbytes", "custom": { "lineWidth": 2 } } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_memory_used_bytes{application=\"xxxx.com\", area=\"heap\"} / 1024 / 1024",  "legendFormat": "used" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_memory_max_bytes{application=\"xxxx.com\", area=\"heap\"} / 1024 / 1024",   "legendFormat": "max" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_memory_used_bytes{application=\"ticket-pro\", area=\"heap\"} / 1024 / 1024",  "legendFormat": "used" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_memory_max_bytes{application=\"ticket-pro\", area=\"heap\"} / 1024 / 1024",   "legendFormat": "max" }
       ]
     },
 
@@ -389,8 +389,8 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 } } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_threads_live_threads{application=\"xxxx.com\"}",   "legendFormat": "live" },
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_threads_daemon_threads{application=\"xxxx.com\"}", "legendFormat": "daemon" }
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_threads_live_threads{application=\"ticket-pro\"}",   "legendFormat": "live" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "jvm_threads_daemon_threads{application=\"ticket-pro\"}", "legendFormat": "daemon" }
       ]
     },
 
@@ -400,7 +400,7 @@
       "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
       "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "lineWidth": 2 }, "max": 1 } },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "process_cpu_usage{application=\"xxxx.com\"}", "legendFormat": "JVM process" },
+        { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "process_cpu_usage{application=\"ticket-pro\"}", "legendFormat": "JVM process" },
         { "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" }, "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[15s]))", "legendFormat": "system" }
       ]
     }

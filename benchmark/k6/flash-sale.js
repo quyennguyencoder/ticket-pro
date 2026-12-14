@@ -1,11 +1,11 @@
 /**
  * Flash Sale Benchmark — Sync vs MQ
  *
- * Chạy Sync:
+ * Chạy MQ:
  *   k6 run flash-sale.js
  *
- * Chạy MQ (khi có):
- *   k6 run flash-sale.js -e ENDPOINT=/api/v1/order/mq
+ * Chạy Sync :
+ *   k6 run flash-sale.js -e ENDPOINT=/api/v1/order/sync
  *
  * Tùy chỉnh:
  *   k6 run flash-sale.js -e TICKET_ID=3 -e STOCK=2000 -e TOTAL_USERS=2000
@@ -25,9 +25,9 @@ const orderLatency    = new Trend('order_latency_ms', true);
 const BASE_URL    = __ENV.BASE_URL    || 'http://localhost:8080';
 const TICKET_ID   = parseInt(__ENV.TICKET_ID   || '3');
 const QUANTITY    = parseInt(__ENV.QUANTITY    || '1');
-const ENDPOINT    = __ENV.ENDPOINT    || '/api/v1/order/sync';  // thay /api/v1/order/mq để so sánh
+const ENDPOINT    = __ENV.ENDPOINT    || '/api/v1/order/async';  // thay /api/v1/order/sync để so sánh
 const STOCK       = parseInt(__ENV.STOCK       || '2000');
-const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '10000'); // requests gửi đến server, không phải VUs
+const TOTAL_USERS = parseInt(__ENV.TOTAL_USERS || '100000'); // requests gửi đến server, không phải VUs
 // VUS: Sync bị giới hạn bởi pool (50) → dùng 80~100
 //      MQ trả về ngay           → dùng 300~500
 const VUS         = parseInt(__ENV.VUS         || '500');
@@ -65,21 +65,26 @@ export function setup() {
 
   let token = __ENV.TOKEN || '';
   if (!token) {
-    const email = __ENV.EMAIL || 'quyennguyencoder@gmail.com';
-    const password = __ENV.PASSWORD || 'quyennguyencoder@gmail.com';
-    const loginRes = http.post(
-      `${BASE_URL}/api/v1/auth/login`,
-      JSON.stringify({ email, password }),
-      { headers: { 'Content-Type': 'application/json' } }
-    );
+    const keycloakTokenUrl =
+      __ENV.KEYCLOAK_TOKEN_URL ||
+      'http://localhost:8180/realms/ticket-pro/protocol/openid-connect/token';
+    const clientId = __ENV.KEYCLOAK_CLIENT_ID || 'k6-benchmark';
+    const email = __ENV.EMAIL || 'user@ticketpro.com';
+    const password = __ENV.PASSWORD || '123456';
+    const loginRes = http.post(keycloakTokenUrl, {
+      grant_type: 'password',
+      client_id: clientId,
+      username: email,
+      password: password,
+    });
     try {
       const body = JSON.parse(loginRes.body);
-      token = body?.result?.accessToken || '';
+      token = body?.access_token || '';
     } catch (_) {
       token = '';
     }
     if (!token) {
-      console.warn(`[SETUP WARN] Login failed for ${email} (status=${loginRes.status}). Pass -e TOKEN=... or -e EMAIL=... -e PASSWORD=...`);
+      console.warn(`[SETUP WARN] Keycloak login failed for ${email} (status=${loginRes.status}). Pass -e TOKEN=... or -e EMAIL=... -e PASSWORD=...`);
     }
   }
   return { token };

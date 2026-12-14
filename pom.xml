@@ -5,15 +5,15 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.nguyenquyen</groupId>
-    <artifactId>vetautet</artifactId>
+    <artifactId>ticket-pro</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
-        <module>vetautet-start</module>
-        <module>vetautet-controller</module>
-        <module>vetautet-application</module>
-        <module>vetautet-infrastructure</module>
-        <module>vetautet-domain</module>
+        <module>ticket-pro-start</module>
+        <module>ticket-pro-controller</module>
+        <module>ticket-pro-application</module>
+        <module>ticket-pro-infrastructure</module>
+        <module>ticket-pro-domain</module>
     </modules>
 
 
@@ -102,13 +102,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
-        </dependency>
-        
-        <!-- Google API Client for verifying Google ID Tokens -->
-        <dependency>
-            <groupId>com.google.api-client</groupId>
-            <artifactId>google-api-client</artifactId>
-            <version>2.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

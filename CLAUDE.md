@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 - **Build the project**: `mvn clean package -DskipTests`
-- **Run backend**: `java -jar vetautet-start/target/vetautet-start-1.0-SNAPSHOT.jar`
+- **Run backend**: `java -jar ticket-pro-start/target/ticket-pro-start-1.0-SNAPSHOT.jar`
 - **Run all tests**: `mvn test`
 - **Run a single test**: `mvn test -Dtest=TestClassName#testMethodName`
 - **Start infrastructure**: 
@@ -16,11 +16,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a Java 25 Spring Boot 3.5.16 project implementing Domain-Driven Design (DDD) to handle high-concurrency ticket flash sales.
 
 ### Module Layers
-- `vetautet-domain`: Core entities, domain services, and repository interfaces. Independent of other layers.
-- `vetautet-application`: Orchestrates use cases, app services, and cron jobs.
-- `vetautet-infrastructure`: Implementations for JPA (MySQL), Redis (Lettuce/Redisson), and Kafka.
-- `vetautet-controller`: REST API layer (HTTP DTOs, controllers).
-- `vetautet-start`: Spring Boot application entry point and properties.
+- `ticket-pro-domain`: Core entities, domain services, and repository interfaces. Independent of other layers.
+- `ticket-pro-application`: Orchestrates use cases, app services, and cron jobs.
+- `ticket-pro-infrastructure`: Implementations for JPA (MySQL), Redis (Lettuce/Redisson), and Kafka.
+- `ticket-pro-controller`: REST API layer (HTTP DTOs, controllers).
+- `ticket-pro-start`: Spring Boot application entry point and properties.
 
 ### Key Business Flows (Order placement)
 The system solves overselling and bottlenecks using two main approaches:

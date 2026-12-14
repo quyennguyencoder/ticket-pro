@@ -28,7 +28,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[30s]))",
         "legendFormat": "RPS"
       }]
     },
@@ -52,7 +52,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\"}[30s]))",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", status=~\"5..\"}[30s])) / sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[30s]))",
         "legendFormat": "Error %"
       }]
     },
@@ -76,7 +76,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[30s])) by (le))",
+        "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[30s])) by (le))",
         "legendFormat": "p95"
       }]
     },
@@ -100,7 +100,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[30s])) by (le))",
+        "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[30s])) by (le))",
         "legendFormat": "p99"
       }]
     },
@@ -124,7 +124,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "tomcat_connections_current_connections{application=\"xxxx.com\"}",
+        "expr": "tomcat_connections_current_connections{application=\"ticket-pro\"}",
         "legendFormat": "Active"
       }]
     },
@@ -145,17 +145,17 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SUCCESS\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"SUCCESS\"}[15s]))",
           "legendFormat": "success"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"SERVER_ERROR\"}[15s]))",
           "legendFormat": "error"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"xxxx.com\", uri=\"/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"ticket-pro\", uri=\"/api/v1/order/sync\", outcome=\"CLIENT_ERROR\"}[15s]))",
           "legendFormat": "client_error"
         }
       ]
@@ -171,17 +171,17 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))",
           "legendFormat": "p50"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))",
           "legendFormat": "p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"xxxx.com\", uri=\"/order/sync\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"ticket-pro\", uri=\"/api/v1/order/sync\"}[15s])) by (le))",
           "legendFormat": "p99"
         }
       ]
@@ -210,7 +210,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdLabels": true, "showThresholdMarkers": true },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "hikaricp_connections_active{application=\"xxxx.com\"}",
+        "expr": "hikaricp_connections_active{application=\"ticket-pro\"}",
         "legendFormat": "active"
       }]
     },
@@ -236,7 +236,7 @@
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdLabels": true, "showThresholdMarkers": true },
       "targets": [{
         "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-        "expr": "hikaricp_connections_pending{application=\"xxxx.com\"}",
+        "expr": "hikaricp_connections_pending{application=\"ticket-pro\"}",
         "legendFormat": "pending"
       }]
     },
@@ -259,17 +259,17 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "hikaricp_connections_active{application=\"xxxx.com\"}",
+          "expr": "hikaricp_connections_active{application=\"ticket-pro\"}",
           "legendFormat": "active"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "hikaricp_connections_idle{application=\"xxxx.com\"}",
+          "expr": "hikaricp_connections_idle{application=\"ticket-pro\"}",
           "legendFormat": "idle"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "hikaricp_connections_pending{application=\"xxxx.com\"}",
+          "expr": "hikaricp_connections_pending{application=\"ticket-pro\"}",
           "legendFormat": "pending"
         }
       ]
@@ -285,12 +285,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.95, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"xxxx.com\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"ticket-pro\"}[15s])) by (le))",
           "legendFormat": "acquire p95"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "histogram_quantile(0.99, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"xxxx.com\"}[15s])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(hikaricp_connections_acquire_seconds_bucket{application=\"ticket-pro\"}[15s])) by (le))",
           "legendFormat": "acquire p99"
         }
       ]
@@ -392,12 +392,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "jvm_memory_used_bytes{application=\"xxxx.com\", area=\"heap\"} / 1024 / 1024",
+          "expr": "jvm_memory_used_bytes{application=\"ticket-pro\", area=\"heap\"} / 1024 / 1024",
           "legendFormat": "used"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "jvm_memory_max_bytes{application=\"xxxx.com\", area=\"heap\"} / 1024 / 1024",
+          "expr": "jvm_memory_max_bytes{application=\"ticket-pro\", area=\"heap\"} / 1024 / 1024",
           "legendFormat": "max"
         }
       ]
@@ -413,12 +413,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "jvm_threads_live_threads{application=\"xxxx.com\"}",
+          "expr": "jvm_threads_live_threads{application=\"ticket-pro\"}",
           "legendFormat": "live"
         },
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "jvm_threads_daemon_threads{application=\"xxxx.com\"}",
+          "expr": "jvm_threads_daemon_threads{application=\"ticket-pro\"}",
           "legendFormat": "daemon"
         }
       ]
@@ -433,7 +433,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "ffl76qyrsqzuoe" },
-          "expr": "process_cpu_usage{application=\"xxxx.com\"}",
+          "expr": "process_cpu_usage{application=\"ticket-pro\"}",
           "legendFormat": "JVM process"
         },
         {

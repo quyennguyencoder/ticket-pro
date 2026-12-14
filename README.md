@@ -7,34 +7,71 @@ Project thực hành xây dựng hệ thống đặt vé tàu/sự kiện flash 
 ## Architecture Diagrams
 
 ### 1. System Architecture
-![System Architecture](https://res.cloudinary.com/shopdev/image/upload/v1781839037/sa_dmxsou.png)
+```mermaid
+flowchart TB
+    FE["ticket-pro-fe (React + Vite)"] -->|OIDC + PKCE| KC["Keycloak 26"]
+    FE -->|REST API + JWT RS256| API["ticket-pro Backend (Spring Boot 3.5)"]
+    API -->|Verify JWKS| KC
+    API -->|JPA / Sharded Tables| DB[("MySQL 8.0")]
+    API -->|Cache / Lua / Redisson Lock| REDIS[("Redis 7.2")]
+    API -->|Outbox & Async Orders| KAFKA["Apache Kafka 3.7 (KRaft)"]
+    API -->|Checkout & IPN| VNPAY["VNPay Gateway"]
+    API -->|Metrics & Logs| OBS["Prometheus + Grafana + ELK"]
+```
 
 ---
 
 ### 2. DDD Module Layers
+```mermaid
+flowchart TD
+    START["ticket-pro-start"] --> CTRL["ticket-pro-controller"]
+    CTRL --> APP["ticket-pro-application"]
+    APP --> DOM["ticket-pro-domain"]
+    APP --> INFRA["ticket-pro-infrastructure"]
+    INFRA --> DOM
+```
 
-![DDD Module Layers](https://res.cloudinary.com/shopdev/image/upload/v1781839099/Screenshot_2026-06-19_at_10.18.13_smtu6l.png)
-
-> `vetautet-domain` không phụ thuộc layer nào khác — infrastructure implement interface của domain, tuân thủ Dependency Inversion.
+> `ticket-pro-domain` không phụ thuộc layer nào khác — `ticket-pro-infrastructure` implement interface của domain, tuân thủ Dependency Inversion.
 
 ---
 
 ### 3. Order Flow (MQ Path)
+```mermaid
+sequenceDiagram
+    actor C as Client
+    participant Ctrl as OrderMQController
+    participant Redis as Redis
+    participant DB as MySQL
+    participant Job as OutboxPublisherJob
+    participant Kafka as Apache Kafka
+    participant Consumer as KafkaOrderConsumer
 
-![Order Flow MQ Path](https://res.cloudinary.com/shopdev/image/upload/v1781839149/Screenshot_2026-06-19_at_10.19.02_zttnnc.png)
+    C->>Ctrl: POST /api/v1/order/async
+    Ctrl->>Redis: DECRBY stock (pre-check)
+    Ctrl->>DB: INSERT order_queue + outbox_event (PENDING)
+    Ctrl-->>C: 200 OK (token)
+    Job->>DB: Poll outbox_event (PENDING)
+    Job->>Kafka: Publish order-place-topic
+    Job->>DB: UPDATE outbox_event = PUBLISHED
+    Kafka-->>Consumer: Consume message
+    Consumer->>DB: INSERT IGNORE idempotency_key + Deduct stock + Create order
+    Consumer->>DB: UPDATE order_queue (SUCCESS / FAILED)
+    C->>Ctrl: GET /api/v1/order/async/status/{token}
+    Ctrl-->>C: Order status & orderNumber
+```
 
 ---
 
 ## Module structure
 
 ```
-vetautet
-├── vetautet-start          # Spring Boot entry point, cấu hình hệ thống (application.yml)
-├── vetautet-controller     # REST controllers, DTOs, Webhook (VNPay IPN), Security
-├── vetautet-application    # Business Use Cases, Cron jobs, App services, Distributed Locks
-├── vetautet-domain         # Entities, Domain services, Repository interfaces
-├── vetautet-infrastructure # JPA, Redis, Kafka, VNPay Gateway, Redisson, OAuth2
-└── vetautet.fe.com         # Frontend — React + Vite + TailwindCSS
+ticket-pro
+├── ticket-pro-start          # Spring Boot entry point, cấu hình hệ thống (application.yml)
+├── ticket-pro-controller     # REST controllers, DTOs, Webhook (VNPay IPN), Security
+├── ticket-pro-application    # Business Use Cases, Cron jobs, App services, Distributed Locks
+├── ticket-pro-domain         # Entities, Domain services, Repository interfaces
+├── ticket-pro-infrastructure # JPA, Redis, Kafka, VNPay Gateway, Redisson, OAuth2
+└── ticket-pro-fe         # Frontend — React + Vite + TailwindCSS
 ```
 
 ---
@@ -49,7 +86,7 @@ vetautet
 | **Cache & Lock** | Redis (Lettuce), Caffeine (Local L1), Redisson (Distributed Lock) |
 | **Message Broker** | Kafka 3.7 (KRaft mode — không cần Zookeeper) |
 | **Resilience** | Resilience4j (Circuit Breaker + Rate Limiter) |
-| **3rd Party API** | VNPay Gateway (Payment), Google OAuth2 (SSO Login) |
+| **3rd Party & IAM** | VNPay Gateway (Payment), Keycloak 26 (OIDC / OAuth2 SSO) |
 | **Monitoring** | Prometheus, Grafana, ELK Stack |
 | **Load Testing** | k6, JMeter |
 | **Frontend** | ReactJS, Vite, TailwindCSS |
@@ -85,6 +122,7 @@ docker compose -f environment/docker-compose-observability.yml up -d
 | Redis | `localhost:6319` |
 | Kafka | `localhost:9094` |
 | Kafka UI | http://localhost:8989 |
+| Keycloak | http://localhost:8180 (realm `ticket-pro`) |
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 — mật khẩu admin trong `.env` |
 | Kibana | http://localhost:5601 |
@@ -92,16 +130,16 @@ docker compose -f environment/docker-compose-observability.yml up -d
 ### 2. Build & chạy backend
 
 ```bash
-mvn clean package -DskipTests
-java -jar vetautet-start/target/vetautet-start-1.0-SNAPSHOT.jar
+mvn clean package
+java -jar ticket-pro-start/target/ticket-pro-start-1.0-SNAPSHOT.jar
 ```
 
-App chạy tại `http://localhost:1122`. Check health: `curl localhost:1122/actuator/health`
+App chạy tại `http://localhost:8080/api/v1`. Check health: `curl http://localhost:8080/api/v1/actuator/health`
 
 ### 3. Frontend
 
 ```bash
-cd vetautet.fe.com && npm install && npm run dev
+cd ticket-pro-fe && npm install && npm run dev
 # → http://localhost:5173
 ```
 
@@ -114,7 +152,7 @@ cd vetautet.fe.com && npm install && npm run dev
 ### Luồng tổng quan
 
 ```
-POST /order/mq
+POST /order/async
     │  generate token = "TOKEN_TICKET_USER_{userId}_{ticketId}"
     │  pre-check stock Redis (DECRBY)
     │
@@ -141,7 +179,7 @@ POST /order/mq
     COMMIT
     │
     ▼
-GET /order/queue/{token}  → client polling để lấy kết quả
+GET /order/async/status/{token}  → client polling để lấy kết quả
 ```
 
 ---
@@ -163,7 +201,7 @@ OutboxPublisherJob (fixedDelay=1s)
       cần consumer idempotent chặt hơn vì failure window lớn hơn
 ```
 
-File: `vetautet-application/.../cronjob/OutboxPublisherJob.java`
+File: `ticket-pro-application/.../cronjob/OutboxPublisherJob.java`
 
 ```sql
 outbox_event (id, aggregate_id, payload, status, created_at, published_at)
@@ -209,7 +247,7 @@ status 2 = thất bại (kèm message lý do)
 ```
 
 ```
-GET /order/queue/{token}
+GET /order/async/status/{token}
 → { status: 1, orderNumber: "MQ-123-1718000000000" }
 ```
 
@@ -230,28 +268,31 @@ if (!stockDecreased) {
 
 ---
 
-## API
+## API (Prefix `/api/v1`)
 
 ```
 # Ticket
-GET    /ticket/{id}
-POST   /ticket
-PUT    /ticket/{id}
-POST   /ticket/detail
+GET    /ticket/active
+GET    /ticket/{ticketId}
+GET    /ticket/{ticketId}/detail/{detailId}
+POST   /ticket                     (ADMIN)
+PUT    /ticket/{ticketId}          (ADMIN)
+PUT    /ticket/{ticketId}/active   (ADMIN)
+PUT    /ticket/{ticketId}/inactive (ADMIN)
+DELETE /ticket/{ticketId}          (ADMIN)
 
 # Order
-POST   /order/sync         sync, Redis Lua + DB atomic update
-POST   /order/mq           async qua Kafka, dùng cho flash sale thật
-GET    /order/queue/{token}
-GET    /order/list
+POST   /order/sync                 sync, Redis Lua + DB atomic update
+POST   /order/async                   async qua Kafka, dùng cho flash sale thật
+GET    /order/async/status/{token}    polling trạng thái đơn async
+GET    /order/list                 list đơn theo user
+GET    /order/list/page            cursor-based pagination
+GET    /order/{orderNumber}
+PUT    /order/{orderNumber}/cancel
 
 # Payment
-POST   /payment/vnpay
-GET    /payment/vnpay/callback
-
-# Booking
-POST   /booking
-GET    /booking/{id}
+POST   /payment                    tạo URL thanh toán VNPay
+GET    /payment/vnpay/ipn          webhook IPN từ VNPay
 ```
 
 ---
@@ -261,11 +302,11 @@ GET    /booking/{id}
 ### k6
 
 ```bash
-# chạy mặc định — Sync, 2000 requests, stock 1000
+# chạy mặc định — MQ (/api/v1/order/async)
 k6 run benchmark/k6/flash-sale.js
 
-# so sánh với MQ
-k6 run benchmark/k6/flash-sale.js -e ENDPOINT=/order/mq
+# so sánh với Sync
+k6 run benchmark/k6/flash-sale.js -e ENDPOINT=/api/v1/order/sync
 
 # tuỳ chỉnh
 k6 run benchmark/k6/flash-sale.js \
@@ -275,16 +316,20 @@ k6 run benchmark/k6/flash-sale.js \
   -e VUS=500
 ```
 
-Output:
+Output (500 VUs, 100,000 requests, stock = 2000):
 ```
 ╔══════════════════════════════════════════════════════════╗
 ║            FLASH SALE BENCHMARK — RESULT                 ║
 ╠══════════════════════════════════════════════════════════╣
-║  ✅ Đặt thành công  : 1000                               ║
-║  🚫 Hết vé          : 1000                               ║
-║  Throughput (RPS)   : 1234.5                             ║
-║  Latency p95 (ms)   : 420                                ║
-║  Oversell Check     : ✅ OK (1000 ≤ 1000)                ║
+║  Endpoint       : /api/v1/order/async                    ║
+║  Total Requests : 100000                                 ║
+║  ✅ Đặt thành công  : 2000                               ║
+║  🚫 Hết vé          : 98000                              ║
+║  ❌ Lỗi server      : 0                                  ║
+║  Throughput (RPS)   : 2394.2                             ║
+║  Latency p95 (ms)   : 497                                ║
+║  Latency p99 (ms)   : 1216                               ║
+║  Oversell Check     : ✅ OK (2000 ≤ 2000)                ║
 ╚══════════════════════════════════════════════════════════╝
 ```
 
@@ -305,11 +350,11 @@ benchmark/jmeter/HTTP Request level 0.jmx
 | Prometheus | http://localhost:9090 |
 | Kibana | http://localhost:5601 |
 | Kafka UI | http://localhost:8989 |
-| Actuator | http://localhost:1122/actuator |
+| Actuator | http://localhost:8080/api/v1/actuator/health |
 
 `http.server.requests` — track p50/p95/p99, SLO buckets 100ms/500ms/1s/2s/5s
 `hikaricp.connections.acquire` — DB pool pressure
-Circuit Breaker state — `/actuator/health`
+Circuit Breaker state — `/api/v1/actuator/health`, metrics — `/api/v1/actuator/prometheus`
 
 ---
 
@@ -317,7 +362,9 @@ Circuit Breaker state — `/actuator/health`
 
 ```yaml
 server:
-  port: 1122
+  port: 8080
+  servlet:
+    context-path: /api/v1
   tomcat:
     accept-count: 2000
     max-connections: 10000
